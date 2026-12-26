@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this research note, please cite it as below."
+title: "Beyond Straight Segments in Prompt Geometry: Pullback Fisher Geodesics, Sensitivity Ridges, and a Guardrail Against Quadrature Tunneling"
+type: dataset
+authors:
+  - family-names: "Bayo"
+    given-names: "Habib"
+date-released: 2026-12-26
+url: "https://bayohabib.github.io/llm-surgery-lab/"
+repository-code: "https://github.com/BayoHabib/llm-surgery-lab"
+abstract: "Variational estimation of pullback Fisher-Rao geodesics in LLM embedding space (GPT-2, n=75; Qwen3-0.6B, n=56), sensitivity ridges between prompts, and a 1-Lipschitz guardrail against quadrature tunneling."
+keywords:
+  - LLM
+  - Fisher-Rao metric
+  - prompt geometry
+  - geodesics
+  - interpretability
