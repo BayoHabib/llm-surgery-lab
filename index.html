@@ -14,7 +14,14 @@
 <style>
   html { scroll-behavior: smooth; }
   body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  html, body { overflow-x: clip; }
+  html, body { overflow-x: clip; max-width: 100vw; }
+  body { padding-top: 5.25rem; }
+  @media (min-width: 640px) { body { padding-top: 2.75rem; } }
+  img, canvas, svg, table, pre { max-width: 100%; }
+  button { max-width: 100%; white-space: normal; }
+  .katex { max-width: 100%; }
+  #lightbox { width: 100vw; height: 100dvh; }
+  #lightbox-img { max-width: calc(100vw - 1.5rem); max-height: calc(100dvh - 1.5rem); }
   .card { overflow-x: clip; }
   section p, section li, section dd { overflow-wrap: break-word; }
   .eq { overflow-x: auto; overflow-y: hidden; padding: .35rem 0; -webkit-overflow-scrolling: touch; max-width: 100%; }
@@ -43,7 +50,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 
-<nav class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur text-white border-b border-slate-700">
+<nav class="fixed inset-x-0 top-0 z-40 bg-slate-900/95 backdrop-blur text-white border-b border-slate-700">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold">
     <a href="#top" class="inline-flex items-center gap-1.5 text-sky-300"><i data-lucide="slice"></i> LLM Surgery Lab</a>
     <a href="#topography" class="hover:text-sky-300">Topography</a>
@@ -410,7 +417,7 @@
 </main>
 
 <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Figure at full resolution">
-  <button onclick="closeLightbox()" aria-label="Close" class="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 bg-white text-slate-900 text-sm font-semibold px-3 py-1.5 rounded-md hover:bg-slate-200">
+  <button onclick="closeLightbox()" aria-label="Close" class="fixed top-3 right-3 z-50 inline-flex items-center gap-1.5 bg-white text-slate-900 text-sm font-semibold px-3 py-1.5 rounded-md hover:bg-slate-200">
     <i data-lucide="x"></i> Close
   </button>
   <img id="lightbox-img" src="" alt="Topographic Fisher map at full resolution" class="min-w-0 max-w-full max-h-full w-auto h-auto object-contain rounded-lg shadow-2xl">
