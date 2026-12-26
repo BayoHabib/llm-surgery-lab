@@ -185,11 +185,11 @@
         <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
           \[
             \begin{aligned}
-              d_{\mathrm{path}}(x_i, x_j) - d_{\mathrm{FR}}(p_i, p_j)
+              & d_{\mathrm{path}}(x_i, x_j) - d_{\mathrm{FR}}(p_i, p_j) \\[0.4em]
               \;&=\;
-              \underbrace{\Delta_{\mathrm{in}} = d_{\mathrm{path}} - d_{\tilde{g}} \ge 0}_{\text{straight-segment non-geodesicity}} \\[0.4em]
+              \underbrace{\Delta_{\mathrm{in}} = d_{\mathrm{path}} - d_{\tilde{g}} \ge 0}_{\text{non-geodesicity}} \\[0.4em]
               &\quad+\;
-              \underbrace{\Delta_{\mathrm{out}} = d_{\tilde{g}} - d_{\mathrm{FR}} \ge 0}_{\text{image-manifold obstruction}}
+              \underbrace{\Delta_{\mathrm{out}} = d_{\tilde{g}} - d_{\mathrm{FR}} \ge 0}_{\text{obstruction}}
             \end{aligned}
           \]
           <div class="mt-2 text-xs text-slate-600">
@@ -613,7 +613,7 @@
       {
         badge: "Remark 1 · Architectural Regularity",
         title: "Global C<sup>∞</sup> Smoothness of GPT-2 and Qwen3-0.6B",
-        formula: "\\[ \\begin{aligned} &\\text{GPT-2: GELU + LayerNorm} \\\\[0.3em] &\\text{Qwen3-0.6B: SwiGLU (SiLU) + RMSNorm + RoPE} \\end{aligned} \\]",
+        formula: "\\[ \\begin{aligned} &\\text{GPT-2: GELU + LayerNorm} \\\\[0.3em] &\\text{Qwen3-0.6B: SwiGLU (SiLU)} \\\\[0.3em] &\\qquad\\text{+ RMSNorm + RoPE} \\end{aligned} \\]",
         body: "Both evaluated architectures use strictly \\(C^{\\infty}\\) activations and normalization layers rather than piecewise-linear ReLU. Thus \\(F\\) is globally smooth and all hypotheses of Propositions 1–4 hold rigorously—confirming that the Qwen3-0.6B tunneling phenomenon is caused by sharp, high-curvature smooth ridges rather than non-differentiability."
       }
     ];
