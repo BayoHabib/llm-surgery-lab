@@ -3,6 +3,7 @@
 **Beyond Straight Segments in Prompt Geometry** — a two-track differential-geometric study of LLM prompt space: variational pullback Fisher geodesics, quadrature tunneling, and Gauss + O'Neill horizontal sectional curvature with finite holonomy verification in frozen Transformers (GPT-2 and Qwen3-0.6B).
 
 🌐 **Live site:** https://bayohabib.github.io/llm-surgery-lab/
+📐 **Primer:** [Differential Geometry for LLMs](https://bayohabib.github.io/llm-surgery-lab/geometry-primer.html)
 📦 **Repository:** https://github.com/BayoHabib/llm-surgery-lab
 
 ## Priority & Provenance
@@ -17,9 +18,9 @@
 ### Four Timestamped Original Contributions
 
 1. **Variational Pullback Fisher Geodesics in LLMs (Track 1)** — Ritz–Galerkin sinusoidal geodesics on the regularized metric $\tilde{g}_x = g_x + \varepsilon I$ with formal proofs (Hopf–Rinow completeness, JVP variance identity, 1-Lipschitz lower bound $d_{\mathrm{FR}} \le d_{\tilde{g}} \le \hat{d}_{\tilde{g}} \le d_{\mathrm{path}}$, $C^\infty$ smoothness of GELU/LayerNorm and SwiGLU/RMSNorm/RoPE).
-2. **Discovery of Quadrature Tunneling & the 1-Lipschitz Guardrail (Track 1)** — First empirical demonstration that coarse $N=8$ geodesic optimization in stiff LLMs (Qwen3-0.6B) exploits midpoint gaps to hide sensitivity walls up to $324\times$ median speed, violating $d_{\mathrm{geo}} \ge d_{\mathrm{FR}}$ on $56/56$ pairs — and proof that the check $d_{\mathrm{geo}}/d_{\mathrm{FR}} \ge 1$ under grid refinement ($N_{\mathrm{eval}} = 8 \to 64$) achieves 100% sensitivity and specificity.
-3. **Gauss + O'Neill Sectional Curvature & 0.1% Finite Holonomy Verification in LLMs (Track 2)** — First computation of horizontal sectional curvature $K_{\mathcal{X}}(u,v) = \frac{1}{4} + K_{\mathrm{Gauss}}(\bar{u},\bar{v}) - \frac{3}{4}\varepsilon \|\mathcal{V}[X,Y]\|_2^2$ on frozen Transformers (GPT-2 and Qwen3-0.6B) via HMT randomized SVD ($k=64$), `float64` MGS2, second-order AD, and independent finite horizontal parallelogram holonomy matching the analytic O'Neill bracket to **0.09%–0.10%** on Qwen3-0.6B ($\cos = +0.99997$) and **0.34%–1.57%** on GPT-2.
-4. **Spectral-Leverage Mechanism & Unification of Track 1 and Track 2** — Using a mid-spectrum control plane (`spectral_56`) and Euclidean-area-normalized twist $\|\mathcal{V}[X,Y]\|_2 / (\|u\|_2 \|v\|_2)$, proof that negative O'Neill curvature along semantic edits is driven by spectral leverage $1/(\sigma_{\mathrm{eff},u}\sigma_{\mathrm{eff},v})$ rather than anomalously twisted semantic fibers, and that Qwen3's $324\times$ speed walls stem from $\sim 10\times$ higher Jacobian stiffness ($\sigma_1 \approx 19.8$ vs $2.1$) rather than negative base curvature $K_B$.
+2. **Discovery of Quadrature Tunneling & the 1-Lipschitz Guardrail (Track 1)** — First empirical demonstration that coarse $N=8$ geodesic optimization in stiff LLMs (Qwen3-0.6B) exploits midpoint gaps to hide sensitivity walls up to $324\times$ median speed, violating $d_{\mathrm{geo}} / \sqrt{2\,D_{\mathrm{KL}}^{\mathrm{sym}}} \ge 1$ on $56/56$ pairs (median ratio $0.452$) — and that the 1-Lipschitz guardrail $d_{\mathrm{geo}}/d_{\mathrm{FR}} \ge 1$, checked under grid refinement ($N_{\mathrm{eval}} = 8 \to 64$), separated every tunneled case from every valid control in the 8-pair audit (100% sensitivity and specificity on that audit).
+3. **Gauss + O'Neill Sectional Curvature & 0.1% Finite Holonomy Verification in LLMs (Track 2)** — First computation of horizontal sectional curvature $K_{\mathcal{X}}(u,v) = \frac{1}{4} + K_{\mathrm{Gauss}}(\bar{u},\bar{v}) - \frac{3}{4}\varepsilon \|\mathcal{V}[X,Y]\|_2^2$ on frozen Transformers (GPT-2 and Qwen3-0.6B) via HMT randomized SVD ($k=64$), `float64` MGS2, second-order AD, and independent finite horizontal parallelogram holonomy matching the analytic O'Neill bracket *in norm* to **0.09%–0.10%** on Qwen3-0.6B ($\cos = +0.99997$) and **0.34%–1.57%** on GPT-2.
+4. **Spectral-Leverage Mechanism & Unification of Track 1 and Track 2** — Using a mid-spectrum control plane (`spectral_56`) and Euclidean-area-normalized twist $\|\mathcal{V}[X,Y]\|_2 / (\|u\|_2 \|v\|_2)$, evidence that negative O'Neill curvature along semantic edits is driven by spectral leverage $1/(\sigma_{\mathrm{eff},u}\sigma_{\mathrm{eff},v})$ rather than anomalously twisted semantic fibers, and that Qwen3's $324\times$ speed walls stem from $\sim 10\times$ higher Jacobian stiffness ($\sigma_1 \approx 19.8$ vs $2.1$) rather than negative base curvature $K_B$.
 
 ## Key Results
 
@@ -79,14 +80,14 @@ Spearman correlation vs symmetric KL:
 
 ## Reproducibility & Artifacts
 
-- [ ] Executed notebooks (GPT-2 geodesics v3, Qwen3 geodesics, quadrature audits for both models, Gauss + O'Neill curvature for both models) with all cell outputs preserved
-- [ ] Result CSVs for every run (geodesic pairs, quadrature refinement, curvature by prompt × plane)
-- [ ] PDF report: `geodesiques_fisher_prompt_geometry.pdf`
-- [ ] Models frozen, `float32`, `attn_implementation="eager"` (required for nested JVP / double differentiation); basis algebra, projections, QR and MGS2 in `float64`
-- [ ] Geodesic protocol: $N=8$ midpoint quadrature, 3 sinusoidal Ritz modes, Adam `lr=3e-4`, 80 steps, best-$\Theta$ retention, `d_path` in RMS
-- [ ] Guardrail check on every reported geodesic: `d_geo / d_FR >= 1` under grid refinement $N_{\mathrm{eval}} \in \{8, 16, 32, 64\}$
-- [ ] Curvature protocol: HMT randomized SVD $k=64$, oversampling 12, 2 power iterations; Tikhonov filter $\lambda_{\mathrm{rel}} \in \{0, 10^{-6}, 10^{-4}, 10^{-2}\}$; exact AD for $K_{\mathrm{Gauss}}$; finite holonomy cross-check
-- [ ] Seeds fixed (42) throughout
+- [x] Executed notebooks in `notebooks/` (01 GPT-2 geodesics v3, 02 Qwen3 geodesics, 03–04 quadrature audits, 05 GPT-2 Gauss + O'Neill curvature) with cell outputs preserved
+- [x] Result CSVs in `data/` (GPT-2 v3 pairs, Qwen3 pairs, quadrature diagnostics for both models, GPT-2 sectional curvature)
+- [ ] Pending upload: Qwen3 curvature notebook + curvature/holonomy CSVs, and PDF report `geodesiques_fisher_prompt_geometry.pdf` — not yet in the repository
+- [x] Models frozen, `float32`, `attn_implementation="eager"` (required for nested JVP / double differentiation); basis algebra, projections, QR and MGS2 in `float64`
+- [x] Geodesic protocol: $N=8$ midpoint quadrature, 3 sinusoidal Ritz modes, Adam `lr=3e-4`, 80 steps, best-$\Theta$ retention, `d_path` in RMS
+- [x] Guardrail check on every reported geodesic: `d_geo / d_FR >= 1` under grid refinement $N_{\mathrm{eval}} \in \{8, 16, 32, 64\}$
+- [x] Curvature protocol: HMT randomized SVD $k=64$, oversampling 12, 2 power iterations; Tikhonov filter $\lambda_{\mathrm{rel}} \in \{0, 10^{-6}, 10^{-4}, 10^{-2}\}$; exact AD for $K_{\mathrm{Gauss}}$; finite holonomy cross-check
+- [x] Seeds fixed (42) throughout
 
 ## Citation
 
@@ -107,4 +108,4 @@ See also [`CITATION.cff`](CITATION.cff) for the native GitHub "Cite this reposit
 
 ## License
 
-MIT
+MIT — see [`LICENSE`](LICENSE).

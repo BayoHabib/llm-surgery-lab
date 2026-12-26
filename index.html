@@ -14,18 +14,23 @@
 <style>
   html { scroll-behavior: smooth; }
   body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .eq { overflow-x: auto; overflow-y: hidden; padding: .35rem 0; -webkit-overflow-scrolling: touch; }
+  html, body { overflow-x: hidden; }
+  .eq { overflow-x: auto; overflow-y: hidden; padding: .35rem 0; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .eq .katex { font-size: 1.02em; }
+  @media (max-width: 640px) { .eq .katex { font-size: .92em; } }
+  code { overflow-wrap: anywhere; }
+  canvas { max-width: 100%; }
   .eq .katex-display { margin: .4rem 0; }
   .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
-  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  table.data { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  .num { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  table.data { width: 100%; min-width: 600px; border-collapse: collapse; font-size: .875rem; }
   table.data th, table.data td { padding: .5rem .6rem; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
   table.data th { color: #475569; font-weight: 600; background: #f8fafc; }
-  .tblwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tblwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
   .trackbtn { transition: all .15s ease; }
   .trackbtn[aria-selected="true"] { background: #0f172a; color: #fff; }
   .trackbtn[aria-selected="false"] { background: #e2e8f0; color: #334155; }
-  pre.bib { overflow-x: auto; font-size: .78rem; line-height: 1.45; }
+  pre.bib { overflow-x: auto; font-size: .78rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 3rem; }
   .lucide { width: 1.05rem; height: 1.05rem; flex: none; }
 </style>
 </head>
@@ -75,9 +80,9 @@
 
     <h3 class="mt-7 font-bold text-lg">Four Timestamped Original Contributions</h3>
     <ol class="mt-3 space-y-5 list-none">
-      <li class="flex gap-3">
+      <li class="flex gap-3 min-w-0">
         <span class="flex-none w-7 h-7 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center">1</span>
-        <div>
+        <div class="min-w-0 flex-1">
           <p class="font-semibold">Variational Pullback Fisher Geodesics in LLMs (Track 1)</p>
           <p class="text-slate-600 mt-1">Ritz–Galerkin sinusoidal geodesics on the regularized metric
           \(\tilde{g}_x = g_x + \varepsilon I\) with formal proofs (Hopf–Rinow completeness, JVP variance identity,
@@ -87,37 +92,38 @@
           \end{aligned}$$</div>
         </div>
       </li>
-      <li class="flex gap-3">
+      <li class="flex gap-3 min-w-0">
         <span class="flex-none w-7 h-7 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center">2</span>
-        <div>
+        <div class="min-w-0 flex-1">
           <p class="font-semibold">Discovery of Quadrature Tunneling &amp; the 1-Lipschitz Guardrail (Track 1)</p>
           <p class="text-slate-600 mt-1">First empirical demonstration that coarse \(N=8\) geodesic optimization in stiff LLMs
           (Qwen3-0.6B) exploits midpoint gaps to hide sensitivity walls up to \(324\times\) median speed, violating
-          \(d_{\mathrm{geo}} \ge d_{\mathrm{FR}}\) on \(56/56\) pairs — and proof that the check
-          \(d_{\mathrm{geo}}/d_{\mathrm{FR}} \ge 1\) under grid refinement (\(N_{\mathrm{eval}} = 8 \to 64\))
-          achieves 100% sensitivity and specificity.</p>
+          \(d_{\mathrm{geo}} / \sqrt{2\,D_{\mathrm{KL}}^{\mathrm{sym}}} \ge 1\) on \(56/56\) pairs (median ratio
+          \(0.452\)) — and that the 1-Lipschitz guardrail \(d_{\mathrm{geo}}/d_{\mathrm{FR}} \ge 1\), checked under
+          grid refinement (\(N_{\mathrm{eval}} = 8 \to 64\)), separated every tunneled case from every valid control
+          in the 8-pair audit (100% sensitivity and specificity on that audit).</p>
         </div>
       </li>
-      <li class="flex gap-3">
+      <li class="flex gap-3 min-w-0">
         <span class="flex-none w-7 h-7 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center">3</span>
-        <div>
+        <div class="min-w-0 flex-1">
           <p class="font-semibold">Gauss + O'Neill Sectional Curvature &amp; 0.1% Finite Holonomy Verification in LLMs (Track 2)</p>
           <p class="text-slate-600 mt-1">First computation of horizontal sectional curvature on frozen Transformers
           (GPT-2 and Qwen3-0.6B) via HMT randomized SVD (\(k=64\)), <code>float64</code> MGS2, second-order AD, and
-          independent finite horizontal parallelogram holonomy matching the analytic O'Neill bracket to
+          independent finite horizontal parallelogram holonomy matching the analytic O'Neill bracket <em>in norm</em> to
           <strong>0.09%–0.10%</strong> on Qwen3-0.6B (\(\cos = +0.99997\)) and <strong>0.34%–1.57%</strong> on GPT-2:</p>
           <div class="eq">$$\begin{aligned}
-            K_{\mathcal{X}}(u,v) \;=\; \frac{1}{4} + K_{\mathrm{Gauss}}(\bar{u},\bar{v})
-            \;-\; \frac{3}{4}\,\varepsilon\, \|\mathcal{V}[X,Y]\|_2^2
+            K_{\mathcal{X}}(u,v) \;&=\; \frac{1}{4} + K_{\mathrm{Gauss}}(\bar{u},\bar{v}) \\
+            &\quad-\; \frac{3}{4}\,\varepsilon\, \|\mathcal{V}[X,Y]\|_2^2
           \end{aligned}$$</div>
         </div>
       </li>
-      <li class="flex gap-3">
+      <li class="flex gap-3 min-w-0">
         <span class="flex-none w-7 h-7 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center">4</span>
-        <div>
+        <div class="min-w-0 flex-1">
           <p class="font-semibold">Spectral-Leverage Mechanism &amp; Unification of Track 1 and Track 2</p>
           <p class="text-slate-600 mt-1">Using a mid-spectrum control plane (<code>spectral_56</code>) and Euclidean-area-normalized
-          twist \(\|\mathcal{V}[X,Y]\|_2 / (\|u\|_2 \|v\|_2)\), proof that negative O'Neill curvature along semantic edits is
+          twist \(\|\mathcal{V}[X,Y]\|_2 / (\|u\|_2 \|v\|_2)\), evidence that negative O'Neill curvature along semantic edits is
           driven by spectral leverage \(1/(\sigma_{\mathrm{eff},u}\sigma_{\mathrm{eff},v})\) rather than anomalously twisted
           semantic fibers, and that Qwen3's \(324\times\) speed walls stem from \(\sim 10\times\) higher Jacobian stiffness
           (\(\sigma_1 \approx 19.8\) vs \(2.1\)) rather than negative base curvature \(K_B\).</p>
@@ -194,8 +200,8 @@
         <h2 class="text-xl sm:text-2xl font-bold">Track 2 — Gauss + O'Neill Curvature (12 prompts × planes)</h2>
         <div class="eq">$$\begin{aligned}
           \Psi(x) &= 2\sqrt{p(x)}, \qquad \|\Psi\|_2 = 2 \\
-          K_{\mathcal{X}}(u,v) &= \frac{1}{4} + K_{\mathrm{Gauss}}(\bar{u},\bar{v})
-            - \frac{3}{4}\,\varepsilon\, \|\mathcal{V}[X,Y]\|_2^2
+          K_{\mathcal{X}}(u,v) &= \frac{1}{4} + K_{\mathrm{Gauss}}(\bar{u},\bar{v}) \\
+          &\quad- \frac{3}{4}\,\varepsilon\, \|\mathcal{V}[X,Y]\|_2^2
         \end{aligned}$$</div>
 
         <h3 class="mt-6 font-bold text-lg">GPT-2 <span class="font-normal text-slate-500 text-sm">(\(V = 50\,257\), \(\sigma_1 \in [1.24, 3.80]\), <code>eff_rank</code> <span class="num">5.4–12.2</span>)</span></h3>
@@ -271,14 +277,14 @@
       <i data-lucide="flask-conical" class="text-sky-600"></i> Reproducibility &amp; Artifacts
     </h2>
     <ul class="mt-4 space-y-2.5 text-slate-700">
-      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Executed notebooks (GPT-2 geodesics v3, Qwen3 geodesics, quadrature audits for both models, Gauss + O'Neill curvature for both models) with all cell outputs preserved</li>
-      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Result CSVs for every run (geodesic pairs, quadrature refinement, curvature by prompt × plane)</li>
-      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>PDF report: <code>geodesiques_fisher_prompt_geometry.pdf</code></li>
-      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Models frozen, <code>float32</code>, <code>attn_implementation="eager"</code> (required for nested JVP / double differentiation); basis algebra, projections, QR and MGS2 in <code>float64</code></li>
-      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Geodesic protocol: \(N=8\) midpoint quadrature, 3 sinusoidal Ritz modes, Adam <code>lr=3e-4</code>, 80 steps, best-\(\Theta\) retention, <code>d_path</code> in RMS</li>
-      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Guardrail check on every reported geodesic: <code>d_geo / d_FR &gt;= 1</code> under grid refinement \(N_{\mathrm{eval}} \in \{8, 16, 32, 64\}\)</li>
-      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Curvature protocol: HMT randomized SVD \(k=64\), oversampling 12, 2 power iterations; Tikhonov \(\lambda_{\mathrm{rel}} \in \{0, 10^{-6}, 10^{-4}, 10^{-2}\}\); exact AD for \(K_{\mathrm{Gauss}}\); finite holonomy cross-check</li>
-      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Seeds fixed (42) throughout</li>
+      <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Executed notebooks in <code>notebooks/</code> (01 GPT-2 geodesics v3, 02 Qwen3 geodesics, 03–04 quadrature audits, 05 GPT-2 Gauss + O'Neill curvature) with cell outputs preserved</span></li>
+      <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Result CSVs in <code>data/</code> (GPT-2 v3 pairs, Qwen3 pairs, quadrature diagnostics for both models, GPT-2 sectional curvature)</span></li>
+      <li class="flex gap-2 min-w-0"><i data-lucide="clock" class="text-amber-600 mt-0.5"></i><span class="min-w-0 break-words">Pending upload: Qwen3 curvature notebook + curvature/holonomy CSVs, and PDF report <code>geodesiques_fisher_prompt_geometry.pdf</code> — not yet in the repository</span></li>
+      <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Models frozen, <code>float32</code>, <code>attn_implementation="eager"</code> (required for nested JVP / double differentiation); basis algebra, projections, QR and MGS2 in <code>float64</code></span></li>
+      <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Geodesic protocol: \(N=8\) midpoint quadrature, 3 sinusoidal Ritz modes, Adam <code>lr=3e-4</code>, 80 steps, best-\(\Theta\) retention, <code>d_path</code> in RMS</span></li>
+      <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Guardrail check on every reported geodesic: <code>d_geo / d_FR &gt;= 1</code> under grid refinement \(N_{\mathrm{eval}} \in \{8, 16, 32, 64\}\)</span></li>
+      <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Curvature protocol: HMT randomized SVD \(k=64\), oversampling 12, 2 power iterations; Tikhonov \(\lambda_{\mathrm{rel}} \in \{0, 10^{-6}, 10^{-4}, 10^{-2}\}\); exact AD for \(K_{\mathrm{Gauss}}\); finite holonomy cross-check</span></li>
+      <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Seeds fixed (42) throughout</span></li>
     </ul>
   </section>
 
@@ -393,7 +399,7 @@ document.addEventListener('DOMContentLoaded', function () {
     options: {
       responsive: true,
       scales: { y: { min: 0, max: 1.05, title: { display: true, text: 'Spearman ρ' } } },
-      plugins: { legend: { display: true } }
+      plugins: { legend: { display: true, labels: { boxWidth: 12, boxHeight: 12, padding: 10 } } }
     }
   });
 
@@ -413,7 +419,7 @@ document.addEventListener('DOMContentLoaded', function () {
       responsive: true,
       scales: { y: { type: 'logarithmic', title: { display: true, text: 'ratio (log scale)' } } },
       plugins: {
-        legend: { display: true },
+        legend: { display: true, labels: { boxWidth: 12, boxHeight: 12, padding: 10 } },
         tooltip: { callbacks: { label: function (c) { return ' ratio = ' + c.parsed.y; } } }
       }
     }
@@ -441,7 +447,7 @@ document.addEventListener('DOMContentLoaded', function () {
       responsive: true,
       scales: { y: { title: { display: true, text: 'K_X median' } } },
       plugins: {
-        legend: { display: true },
+        legend: { display: true, labels: { boxWidth: 12, boxHeight: 12, padding: 10 } },
         tooltip: { callbacks: { label: function (c) {
           return ' ' + c.dataset.label + ' = ' + (c.parsed.y === null ? 'n/a (control plane added on Qwen3)' : c.parsed.y);
         } } }
