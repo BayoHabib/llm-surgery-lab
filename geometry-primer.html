@@ -455,6 +455,91 @@
       </div>
     </section>
 
+
+    <!-- Visual intuitions -->
+    <section id="visual" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">VISUAL INTUITIONS</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">Seeing it: four pictures in the spirit of Needham</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          Tristan Needham's <em>Visual Complex Analysis</em> and <em>Visual Differential Geometry and Forms</em> teach a discipline this primer tries to follow: <strong>never let a formula float free of a picture</strong>. The four images below are original drawings, but the way of seeing — derivatives as local stretching-and-turning, metrics as infinitesimal Pythagoras, curvature as something a triangle can feel — is his. Each picture is then translated into prompt geometry.
+        </p>
+
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-7 mb-2">1. The derivative as an "amplitwist" — and the Jacobian as its high-dimensional heir</h3>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          Needham's central image for a complex derivative is local <em>amplitwist</em>: infinitesimally, the map rotates every small arrow by the same angle and stretches it by the same factor — a similarity. A general Jacobian \(dF_x\) does something richer: it stretches different directions by <em>different</em> factors. Its singular values \(\sigma_1 \ge \sigma_2 \ge \dots \ge 0\) (as a map from Euclidean prompt space to the Fisher-measured simplex) are the stretch factors along orthogonal edit directions \(u_i\), and the pullback metric is exactly their bookkeeping:
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            g_x(v, v) \;=\; \sum_i \sigma_i^{\,2}\, \langle v, u_i \rangle^2
+          \]
+          <div class="mt-2 text-xs text-slate-600">Directions with \(\sigma_i = 0\) are vertical (invisible); a sensitivity ridge is a region where the largest stretch \(\sigma_1\) is huge. Prompt geometry is amplitwist with a spectrum instead of a single factor.</div>
+        </div>
+
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-7 mb-2">2. The metric as a local ellipse: infinitesimal Pythagoras</h3>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          A metric is a Pythagorean theorem that changes from point to point. Draw the set of edit directions of unit Fisher length, \(\{v : g_x(v, v) = 1\}\): it is an <strong>ellipse</strong>. Its long axis points along edits that are cheap — you must travel far in embedding space to move the output by one unit. Its short axis points along expensive edits, where a tiny nudge already moves the distribution. As you walk through prompt space, the ellipse breathes, rotates, and degenerates along fibers. A geodesic is a path that keeps re-aiming itself against this moving ellipse.
+        </p>
+        <figure class="my-5">
+          <svg viewBox="0 0 640 300" class="w-full h-auto bg-slate-50 rounded-xl border border-slate-200" role="img" aria-label="Unit circle of the pullback metric drawn as an ellipse: long axis along cheap edit directions, short axis along expensive ones">
+            <line x1="40" y1="150" x2="600" y2="150" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="320" y1="20" x2="320" y2="280" stroke="#cbd5e1" stroke-width="1"/>
+            <circle cx="320" cy="150" r="95" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <g transform="rotate(-24 320 150)">
+              <ellipse cx="320" cy="150" rx="215" ry="52" fill="rgba(79,70,229,0.08)" stroke="#4f46e5" stroke-width="2.5"/>
+              <line x1="105" y1="150" x2="535" y2="150" stroke="#059669" stroke-width="2"/>
+              <line x1="320" y1="98" x2="320" y2="202" stroke="#e11d48" stroke-width="2"/>
+            </g>
+            <circle cx="320" cy="150" r="4" fill="#0f172a"/>
+            <text x="468" y="72" font-size="14" fill="#059669" font-weight="600">cheap edits (long axis)</text>
+            <text x="338" y="238" font-size="14" fill="#e11d48" font-weight="600">expensive edits</text>
+            <text x="428" y="262" font-size="13" fill="#64748b">dashed: Euclidean unit circle</text>
+            <text x="330" y="142" font-size="14" fill="#0f172a" font-weight="600">x</text>
+          </svg>
+          <figcaption class="text-xs text-slate-500 mt-2 text-center">The unit circle of \(g_x\) is an ellipse. Where it is very elongated, most edit directions are nearly invisible; where it shrinks, the model is on a hair trigger.</figcaption>
+        </figure>
+
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-7 mb-2">3. One-forms as stacks of contours: what a gradient really is</h3>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          Needham draws a 1-form as a stack of closely spaced planes (in 2D, contour lines): feeding it a vector counts how many planes the vector pierces. The differential \(dL\) of a loss \(L\) is such an object — it <em>measures</em> edits, but it is not itself an edit. To turn measurement into motion you need the metric: the gradient is the vector the metric associates to the form,
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            \mathrm{grad}_{\tilde{g}}\, L \;=\; \tilde{g}^{-1}\, dL
+          \]
+          <div class="mt-2 text-xs text-slate-600">Change the ruler and the same contour stack produces a different descent direction. Natural gradient descent is this picture with the Fisher metric: descend along directions priced by output change, not by coordinate size.</div>
+        </div>
+
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-7 mb-2">4. Curvature you can feel: triangles, strings, and carried arrows</h3>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          Three tactile tests detect curvature without tensors. <strong>(a) Angle excess:</strong> draw a geodesic triangle; on a sphere its angles sum to more than \(\pi\), on a saddle to less — the excess per unit area <em>is</em> \(K\). The Fisher–Rao simplex, being a sphere of radius \(2\), has \(K = +\tfrac{1}{4}\) everywhere: distribution-space triangles are fat. <strong>(b) The taut string:</strong> a geodesic is what a stretched string settles into — locally straightest, even when globally it bends around ridges it refuses to climb. <strong>(c) Holonomy:</strong> carry an arrow around a closed loop, always keeping it as parallel as possible; on a curved space it returns rotated. In prompt space: transport an edit direction around a loop of prompts and compare it with itself — the rotation is the geometric shadow of edits failing to commute, the same phenomenon the O'Neill term \(\lVert \mathcal{V}[X, Y] \rVert^2\) prices into \(K_{\mathcal{X}}\).
+        </p>
+        <figure class="my-5">
+          <svg viewBox="0 0 640 300" class="w-full h-auto bg-slate-50 rounded-xl border border-slate-200" role="img" aria-label="Parallel transport of an arrow around a closed loop returns it rotated: holonomy">
+            <path d="M 150 220 C 150 90, 300 55, 400 80 C 500 105, 520 200, 430 235 C 340 268, 150 300, 150 220 Z" fill="rgba(79,70,229,0.06)" stroke="#4f46e5" stroke-width="2.5"/>
+            <defs>
+              <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/></marker>
+              <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e11d48"/></marker>
+              <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+            </defs>
+            <line x1="150" y1="220" x2="150" y2="150" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrB)"/>
+            <line x1="150" y1="220" x2="205" y2="168" stroke="#e11d48" stroke-width="2.5" marker-end="url(#arrR)"/>
+            <line x1="262" y1="82" x2="262" y2="30" stroke="#64748b" stroke-width="2" marker-end="url(#arrG)"/>
+            <line x1="478" y1="140" x2="528" y2="112" stroke="#64748b" stroke-width="2" marker-end="url(#arrG)"/>
+            <line x1="360" y1="252" x2="412" y2="226" stroke="#64748b" stroke-width="2" marker-end="url(#arrG)"/>
+            <circle cx="150" cy="220" r="4.5" fill="#0f172a"/>
+            <text x="118" y="140" font-size="14" fill="#0f172a" font-weight="600">start</text>
+            <text x="212" y="162" font-size="14" fill="#e11d48" font-weight="600">after the loop: rotated</text>
+            <text x="300" y="160" font-size="13" fill="#64748b">carry the edit arrow, always locally parallel</text>
+          </svg>
+          <figcaption class="text-xs text-slate-500 mt-2 text-center">Holonomy: the arrow returns rotated by an amount set by the curvature enclosed. Flat space would return it unchanged.</figcaption>
+        </figure>
+        <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 leading-relaxed">
+          <strong>The Needham habit, applied to LLMs.</strong> Before computing anything, sketch the ellipse at your prompt, ask which directions it stretches, imagine the string pulled taut between two prompts, and carry an edit around a loop. If the picture and the number disagree, believe the picture first — then find the bug. That is, in the end, how quadrature tunneling was caught: the computed geodesic was shorter than the picture allowed.
+        </div>
+      </div>
+    </section>
+
     <!-- Concept map -->
     <section id="map" class="scroll-mt-20 py-6">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -514,6 +599,7 @@
           <li><strong class="text-white">This Lab's research page</strong> — the concepts above, measured on GPT-2 and Qwen3-0.6B, with data and notebooks. <a href="index.html" class="text-indigo-300 font-semibold underline">Beyond Straight Segments in Prompt Geometry →</a></li>
           <li><strong class="text-white">Prompt Geometry</strong> (Cavanagh et al., <a href="https://arxiv.org/abs/2611.37472" target="_blank" rel="noopener noreferrer" class="text-indigo-300 font-semibold underline">arXiv:2611.37472</a>) — the reference work this primer supports.</li>
           <li><strong class="text-white">Information geometry</strong> — Amari &amp; Nagaoka, <em>Methods of Information Geometry</em>: Fisher metric, dual connections, Čencov's theorem.</li>
+          <li><strong class="text-white">Visual geometry</strong> — Tristan Needham, <em>Visual Differential Geometry and Forms</em> (2021) and <em>Visual Complex Analysis</em>: the picture-first intuition behind the section above.</li>
           <li><strong class="text-white">Riemannian geometry</strong> — do Carmo, <em>Riemannian Geometry</em>, or Lee, <em>Introduction to Riemannian Manifolds</em>: geodesics, curvature, submersions and O'Neill's formulas.</li>
         </ol>
         <p class="mt-5 text-sm text-slate-400 leading-relaxed">Written as a companion to the LLM Surgery Lab by Habib Bayo. Corrections and questions are welcome via the <a href="https://github.com/BayoHabib/llm-surgery-lab" target="_blank" rel="noopener noreferrer" class="text-indigo-300 underline">GitHub repository</a>.</p>
