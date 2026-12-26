@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Differential Geometry for LLMs — A Primer · LLM Surgery Lab</title>
+  <meta name="description" content="An introduction to the key concepts of differential geometry — manifolds, tangent spaces, Riemannian metrics, Fisher information, pullbacks, geodesics and curvature — and how each one applies to large language models." />
+  <meta name="author" content="Habib Bayo" />
+  <link rel="canonical" href="https://bayohabib.github.io/llm-surgery-lab/geometry-primer.html" />
+  <meta property="og:title" content="Differential Geometry for LLMs — A Primer" />
+  <meta property="og:description" content="Manifolds, metrics, Fisher information, pullbacks, geodesics and curvature, explained from first principles and tied to LLM prompt geometry." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://bayohabib.github.io/llm-surgery-lab/geometry-primer.html" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root { --font-sans: 'Inter', system-ui, -apple-system, sans-serif; --font-serif: 'Newsreader', Georgia, serif; --font-mono: 'JetBrains Mono', monospace; }
+    body { font-family: var(--font-sans); background-color: #f8fafc; color: #0f172a; }
+    .code-font { font-family: var(--font-mono); }
+    .serif { font-family: var(--font-serif); }
+    .eq-box { background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%); border-left: 4px solid #4f46e5; }
+    .katex { font-size: 1.06em; }
+    .eq-box .katex-display, .dark-eq .katex-display { margin: 0.35em 0; overflow-x: auto; overflow-y: hidden; padding: 0.25em 0.1em; scrollbar-width: thin; }
+    .eq-box .katex { font-size: 1.12em; }
+    @media (max-width: 640px) { .eq-box .katex { font-size: 0.98em; } }
+    .concept-num { font-family: var(--font-mono); }
+    details > summary { cursor: pointer; }
+    input[type="range"] { accent-color: #4f46e5; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2 font-semibold text-slate-900 tracking-tight text-sm sm:text-base">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold">LS</span>
+        <span class="truncate">LLM Surgery Lab</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#roadmap" class="hover:text-indigo-600 transition-colors">Roadmap</a>
+        <a href="#metric" class="hover:text-indigo-600 transition-colors">Metrics</a>
+        <a href="#fisher" class="hover:text-indigo-600 transition-colors">Fisher</a>
+        <a href="#pullback" class="hover:text-indigo-600 transition-colors">Pullback</a>
+        <a href="#geodesics" class="hover:text-indigo-600 transition-colors">Geodesics</a>
+        <a href="#curvature" class="hover:text-indigo-600 transition-colors">Curvature</a>
+        <a href="index.html" class="text-indigo-700 font-semibold hover:text-indigo-900 transition-colors">Research page →</a>
+      </nav>
+      <a href="index.html" class="md:hidden text-sm font-semibold text-indigo-700">Research →</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+
+    <!-- Hero -->
+    <section class="pt-10 sm:pt-14 pb-8 text-center">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 mb-5">
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">LLM Surgery Lab · Primer</span>
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">No differential geometry assumed</span>
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Linear algebra + calculus is enough</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 max-w-4xl mx-auto leading-tight">
+        Differential Geometry for LLMs: <span class="text-indigo-700">from Curved Spaces</span> to Prompt Geometry
+      </h1>
+      <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
+        A language model turns a prompt into a probability distribution. Between those two objects sits a curved space — and the straight lines we draw in embedding space are usually <em>not</em> the shortest, safest, or most meaningful paths through it. This primer builds, one concept at a time, the geometry needed to say that precisely: manifolds, tangent spaces, metrics, Fisher information, pullbacks, geodesics, and curvature.
+      </p>
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <a href="#roadmap" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors shadow-sm">
+          <i data-lucide="map" class="w-4 h-4"></i> Start the roadmap
+        </a>
+        <a href="index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-slate-800 text-sm font-semibold border border-slate-300 hover:bg-slate-50 transition-colors shadow-sm">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i> See it applied in the Lab
+        </a>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section id="roadmap" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">The one picture to keep in mind</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          Everything in this primer — and in the Lab — hangs on a single map. A prompt of \(L\) tokens, each embedded in \(\mathbb{R}^{d}\), is a point \(x \in \mathbb{R}^{Ld}\). The model is a smooth function \(F\) sending that point to a next-token distribution \(p = F(x)\) in the probability simplex \(\Delta^{V-1}\) over a vocabulary of size \(V\).
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            F : \mathbb{R}^{Ld} \;\longrightarrow\; \Delta^{V-1},
+            \qquad
+            x \;\longmapsto\; p(x) = \mathrm{softmax}\bigl(z(x)\bigr)
+          \]
+          <div class="mt-2 text-xs text-slate-600">\(z(x) \in \mathbb{R}^{V}\) are the logits. Two spaces, one smooth map: geometry is the study of how distances and directions transform under \(F\).</div>
+        </div>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          Three questions organize the whole subject. <strong>(1)</strong> How far apart are two prompts, <em>as far as the model is concerned</em>? <strong>(2)</strong> What is the best path from one prompt to another — for steering, interpolation, or editing? <strong>(3)</strong> Where is the model fragile, i.e. where does a tiny edit produce a huge change in output? Euclidean distance in \(\mathbb{R}^{Ld}\) answers none of these well, because it ignores \(F\) entirely. Differential geometry answers all three by putting the right notion of distance on each space and studying how \(F\) distorts it.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 text-left">
+          <a href="#manifolds" class="block rounded-xl border border-slate-200 p-4 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors">
+            <div class="concept-num text-xs font-bold text-indigo-600">01–02</div>
+            <div class="font-bold text-slate-900 mt-1">Spaces &amp; directions</div>
+            <p class="text-xs text-slate-600 mt-1">Manifolds, tangent vectors, differentials. Prompts as points, edits as arrows.</p>
+          </a>
+          <a href="#metric" class="block rounded-xl border border-slate-200 p-4 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors">
+            <div class="concept-num text-xs font-bold text-indigo-600">03–04</div>
+            <div class="font-bold text-slate-900 mt-1">Measuring</div>
+            <p class="text-xs text-slate-600 mt-1">Riemannian metrics and Fisher information: the ruler that knows about probability.</p>
+          </a>
+          <a href="#pullback" class="block rounded-xl border border-slate-200 p-4 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors">
+            <div class="concept-num text-xs font-bold text-indigo-600">05–07</div>
+            <div class="font-bold text-slate-900 mt-1">Paths</div>
+            <p class="text-xs text-slate-600 mt-1">Pullback metric, curve length, geodesics: why straight segments cut across ridges.</p>
+          </a>
+          <a href="#curvature" class="block rounded-xl border border-slate-200 p-4 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors">
+            <div class="concept-num text-xs font-bold text-indigo-600">08–10</div>
+            <div class="font-bold text-slate-900 mt-1">Fragility &amp; practice</div>
+            <p class="text-xs text-slate-600 mt-1">Curvature, fibers, and the numerical guardrails that keep computations honest.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 Manifolds -->
+    <section id="manifolds" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">CONCEPT 01</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">Manifolds: spaces that are locally flat</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          A <strong>manifold</strong> is a space that, zoomed in far enough, looks like ordinary Euclidean space \(\mathbb{R}^{n}\) — even if globally it curves, wraps, or has boundaries. The surface of a sphere is the classic example: locally a plane, globally round. You already work with three manifolds every time you run a model:
+        </p>
+        <ul class="mt-4 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed list-disc pl-5">
+          <li><strong>Embedding space \(\mathbb{R}^{Ld}\)</strong> — flat, no surprises. A prompt is one point; each coordinate is one embedding dimension of one token.</li>
+          <li><strong>The probability simplex \(\Delta^{V-1} = \{p \in \mathbb{R}^{V} : p_v \ge 0,\ \sum_v p_v = 1\}\)</strong> — the set of next-token distributions. It is \((V-1)\)-dimensional: the constraint \(\sum_v p_v = 1\) removes one degree of freedom. Its interior (all \(p_v > 0\), which softmax always produces) is a genuine manifold.</li>
+          <li><strong>The Fisher–Rao sphere \(\mathbb{S}^{V-1}(2)\)</strong> — the same distributions, reparametrized by \(q_v = \sqrt{p_v}\). Since \(\sum_v q_v^2 = 1\), distributions become points on a sphere of radius \(2\) (the factor \(2\) is a convention we will justify in Concept 04). This innocent change of coordinates turns a constrained set into a round, classical geometry.</li>
+        </ul>
+        <div class="mt-5 rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900 leading-relaxed">
+          <strong>Why it matters for LLMs.</strong> Text is discrete, but everything between tokenization and the output distribution is continuous. Geometry lets us ask continuous questions — <em>interpolate, steer, perturb, measure sensitivity</em> — about a discrete object, as long as we remember that points of \(\mathbb{R}^{Ld}\) need not correspond to any real prompt. A path through embedding space is a mathematical probe, not automatically a sequence of valid texts.
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Tangent -->
+    <section id="tangent" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">CONCEPT 02</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">Tangent vectors &amp; the differential: edits as arrows</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          At each point \(x\) of a manifold, the <strong>tangent space</strong> \(T_x\mathcal{M}\) is the vector space of all possible instantaneous directions of motion — velocities of curves passing through \(x\). A tangent vector \(v \in T_x\mathbb{R}^{Ld}\) is exactly an <em>edit direction</em>: add a steering vector, nudge one token embedding, interpolate toward another prompt. On the simplex, tangent vectors are constrained: if \(p(t)\) stays a distribution, then \(\sum_v \dot{p}_v = 0\) — probability mass can move, never appear.
+        </p>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base mt-3">
+          A smooth map \(F\) induces a linear map between tangent spaces, its <strong>differential</strong> (Jacobian) \(dF_x : T_x\mathbb{R}^{Ld} \to T_{p}\Delta^{V-1}\). It is the best linear approximation of the model at \(x\): it tells you, to first order, how the output distribution responds to each edit direction. In code, applying \(dF_x\) to a vector \(v\) is a <strong>Jacobian–vector product (JVP)</strong> — forward-mode automatic differentiation — which costs about one forward pass and never materializes the enormous Jacobian matrix.
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            F(x + tv) \;=\; F(x) \;+\; t\, dF_x(v) \;+\; o(t),
+            \qquad t \to 0
+          \]
+          <div class="mt-2 text-xs text-slate-600">First-order response of the output distribution to an edit \(v\). Everything local in this primer is built from \(dF_x\).</div>
+        </div>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          The <strong>kernel</strong> of \(dF_x\) — directions \(v\) with \(dF_x(v) = 0\) — deserves attention: these are edits that, to first order, <em>do not change the output at all</em>. For a model with \(Ld \gg V\) (almost always), the kernel is huge. Most directions in embedding space are, locally, invisible to the next-token distribution. Remember this; it returns in Concepts 05 and 09.
+        </p>
+      </div>
+    </section>
+
+    <!-- 03 Metric -->
+    <section id="metric" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">CONCEPT 03</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">Riemannian metrics: a ruler at every point</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          A <strong>Riemannian metric</strong> \(g\) assigns to each point \(x\) an inner product \(g_x(\cdot,\cdot)\) on the tangent space \(T_x\mathcal{M}\) — a ruler that can stretch and rotate as you move. The length of a tangent vector is \(\lVert v \rVert_g = \sqrt{g_x(v,v)}\), and angles, orthogonality, and ultimately distances all derive from it. Euclidean space is the special case where the ruler is the same everywhere: \(g_x(u,v) = \langle u, v \rangle\).
+        </p>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base mt-3">
+          The power of the idea is that <em>the ruler encodes what you care about</em>. On embedding space, the Euclidean ruler says every coordinate counts equally, everywhere. But a unit step in some direction may flip the model's prediction, while a unit step in another changes nothing. A good metric for prompt space should make the first step <em>long</em> and the second <em>short</em>. Concepts 04 and 05 construct exactly that ruler, from probability theory.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+          <div class="rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-slate-900 text-sm">Euclidean ruler</div>
+            <p class="text-sm text-slate-600 mt-1 leading-relaxed">\(g_x(u,v) = \langle u, v \rangle\). Same at every prompt, blind to the model. Cosine similarity and \(\ell_2\) distance live here.</p>
+          </div>
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
+            <div class="font-bold text-slate-900 text-sm">Model-aware ruler (preview)</div>
+            <p class="text-sm text-slate-600 mt-1 leading-relaxed">\(g_x(v,v) = \mathrm{Var}_{p(x)}\bigl(dz_x(v)\bigr)\): an edit is long exactly when it moves the logits in ways the current distribution can feel.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Fisher -->
+    <section id="fisher" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">CONCEPT 04</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">Fisher information: the canonical ruler on distributions</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          How far apart are two distributions? The KL divergence \(D_{\mathrm{KL}}(p \,\|\, q)\) is the information-theoretic answer, but it is asymmetric and not a distance. Its <em>local</em> behavior, however, is quadratic — and that quadratic form is a metric. For a small perturbation \(dp\) with \(\sum_v dp_v = 0\),
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            D_{\mathrm{KL}}\bigl(p \,\|\, p + dp\bigr)
+            \;=\;
+            \frac{1}{2} \sum_{v} \frac{dp_v^{\,2}}{p_v}
+            \;+\; o\bigl(\lVert dp \rVert^2\bigr)
+          \]
+          <div class="mt-2 text-xs text-slate-600">The quadratic term is (half) the <strong>Fisher information metric</strong>: \(g^{\mathrm{FR}}_p(dp, dp) = \sum_v dp_v^2 / p_v\). Changes to rare tokens (\(p_v\) small) count for more — as they should.</div>
+        </div>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          This metric is not an arbitrary choice: by Čencov's theorem it is essentially the <em>only</em> metric on distributions invariant under sufficient statistics — the canonical ruler of information geometry. Better still, it has a closed-form distance. Under \(q_v = \sqrt{p_v}\) the Fisher metric becomes the round metric on the sphere of radius \(2\), so the <strong>Fisher–Rao distance</strong> is an angle:
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            d_{\mathrm{FR}}(p_i, p_j)
+            \;=\;
+            2 \arccos\Bigl( \sum_{v} \sqrt{p_{i,v}\, p_{j,v}} \Bigr)
+          \]
+          <div class="mt-2 text-xs text-slate-600">The sum inside is the Bhattacharyya coefficient. Locally, \(d_{\mathrm{FR}} \approx \sqrt{2\, D_{\mathrm{KL}}^{\mathrm{sym}}}\): Fisher–Rao is the symmetrized, metric completion of KL.</div>
+        </div>
+
+        <!-- Interactive: Bernoulli Fisher -->
+        <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5 mt-6">
+          <div class="flex items-center gap-2 font-bold text-slate-900"><i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i> Try it: Fisher geometry of a coin</div>
+          <p class="text-sm text-slate-600 mt-1 leading-relaxed">For a Bernoulli distribution with parameter \(p\), the Fisher metric is \(g(p) = 1/\bigl(p(1-p)\bigr)\) and \(d_{\mathrm{FR}} = 2\,\bigl|\arcsin\sqrt{p} - \arcsin\sqrt{q}\bigr|\). Move the sliders: near \(p = 0\) or \(p = 1\), the same Euclidean step \(\lvert p - q \rvert\) is a much longer Fisher step — certainty is expensive to move.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <label class="text-sm font-medium text-slate-700">\(p\) = <span id="bernPVal" class="code-font font-semibold">0.50</span>
+              <input id="bernP" type="range" min="0.01" max="0.99" step="0.01" value="0.50" class="w-full mt-1" />
+            </label>
+            <label class="text-sm font-medium text-slate-700">\(q\) = <span id="bernQVal" class="code-font font-semibold">0.70</span>
+              <input id="bernQ" type="range" min="0.01" max="0.99" step="0.01" value="0.70" class="w-full mt-1" />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4 text-center">
+            <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Euclidean |p−q|</div><div id="bernEucl" class="code-font font-bold text-slate-900 mt-0.5">0.200</div></div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Fisher–Rao d</div><div id="bernFR" class="code-font font-bold text-indigo-700 mt-0.5">—</div></div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Metric g(p)</div><div id="bernG" class="code-font font-bold text-slate-900 mt-0.5">—</div></div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Symmetric KL</div><div id="bernKL" class="code-font font-bold text-slate-900 mt-0.5">—</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 Pullback -->
+    <section id="pullback" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">CONCEPT 05</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">The pullback metric: bringing the ruler back to prompt space</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          We have a good ruler on distributions (Fisher) and a map \(F\) from prompts to distributions. The <strong>pullback</strong> combines them: measure an edit direction \(v\) at prompt \(x\) by first pushing it through the model, \(dF_x(v)\), then measuring the resulting distribution change with the Fisher ruler.
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            g_x(u, v) \;:=\; g^{\mathrm{FR}}_{F(x)}\bigl(dF_x(u),\, dF_x(v)\bigr),
+            \qquad\text{i.e.}\qquad
+            g = F^{*} g^{\mathrm{FR}}
+          \]
+          <div class="mt-2 text-xs text-slate-600">The pullback Fisher metric on prompt space. An edit is long exactly to the extent that it changes what the model will say next.</div>
+        </div>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          In logit coordinates this becomes a formula you can compute. Writing \(\dot{z} = dz_x(v) \in \mathbb{R}^{V}\) for the JVP of the logits along \(v\),
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            \begin{aligned}
+              g_x(v, v)
+              \;&=\;
+              \dot{z}^{\top} \bigl(\mathrm{diag}(p) - p\,p^{\top}\bigr) \dot{z} \\[0.3em]
+              &=\;
+              \mathrm{Var}_{Y \sim p(x)}\bigl(\dot{z}_Y\bigr)
+            \end{aligned}
+          \]
+          <div class="mt-2 text-xs text-slate-600">One JVP, one variance — no \(V \times V\) matrix. Invariant under constant logit shifts \(\dot{z} \mapsto \dot{z} + c\mathbf{1}\), as softmax demands.</div>
+        </div>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          One subtlety: \(g\) is only positive <em>semi</em>-definite. Directions in the kernel of \(dF_x\) have length zero — the ruler collapses along them, because the output does not move. To get a genuine Riemannian metric (and well-posed geodesics), regularize with a small Euclidean term:
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            \tilde{g}_x(u, v) \;:=\; g_x(u, v) + \varepsilon\, \langle u, v \rangle,
+            \qquad \varepsilon > 0
+          \]
+          <div class="mt-2 text-xs text-slate-600">Invisible directions now cost a tiny Euclidean toll \(\varepsilon\) instead of being free. As \(\varepsilon \to 0\) we recover the pure pullback geometry.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 Curves -->
+    <section id="curves" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">CONCEPT 06</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">Curves, length, energy — and sensitivity ridges</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          A <strong>curve</strong> \(\gamma : [0,1] \to \mathbb{R}^{Ld}\) is a path through prompt space: an interpolation, a steering trajectory, a morph between two prompts. Its velocity \(\dot{\gamma}(t)\) is a tangent vector at each instant, and the metric turns velocity into <strong>speed</strong> \(s(t) = \sqrt{\tilde{g}_{\gamma(t)}(\dot{\gamma}(t), \dot{\gamma}(t))}\). Integrating speed gives <strong>length</strong>; integrating squared speed gives <strong>energy</strong>:
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            L(\gamma) = \int_0^1 s(t)\, dt,
+            \qquad
+            E(\gamma) = \int_0^1 s(t)^2\, dt,
+            \qquad
+            L(\gamma)^2 \le E(\gamma)
+          \]
+          <div class="mt-2 text-xs text-slate-600">Cauchy–Schwarz: energy is minimized, for fixed length, by constant speed. Geodesics (next concept) travel at constant speed — no surges, no stalls.</div>
+        </div>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          Now the key empirical phenomenon. Take the <em>straight</em> segment between two prompts and plot its speed \(s(t)\) under the pullback metric. Typically \(s(t)\) is not flat: it spikes where the segment crosses a region where the model is highly sensitive — a <strong>sensitivity ridge</strong>. Most of the output change is crammed into a short stretch of the path, while the rest of the segment barely moves the distribution. In the Lab's GPT-2 experiments, the coefficient of variation of \(s(t)\) along straight segments is large, and flattening it is precisely what geodesics achieve (median reduction \(81.3\%\)).
+        </p>
+
+        <!-- Interactive: quadrature tunneling toy -->
+        <div class="rounded-2xl border border-rose-200 bg-rose-50/50 p-5 mt-6">
+          <div class="flex items-center gap-2 font-bold text-slate-900"><i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i> Try it: how coarse quadrature tunnels through a ridge</div>
+          <p class="text-sm text-slate-600 mt-1 leading-relaxed">A toy speed profile \(s(t)\) with one narrow ridge at \(t = 0.5\). Numerically we estimate length by sampling \(s\) at \(N\) midpoints. Drag \(N\): with few samples, every midpoint can miss the ridge and the estimated length collapses far below the true one. This is <strong>quadrature tunneling</strong> — the failure mode the Lab caught on Qwen3-0.6B, where sharper ridges made \(N = 8\) catastrophically coarse.</p>
+          <canvas id="ridgeCanvas" width="900" height="300" class="w-full h-auto bg-white rounded-xl border border-slate-200 mt-4"></canvas>
+          <label class="block text-sm font-medium text-slate-700 mt-4">Midpoint samples \(N\) = <span id="ridgeNVal" class="code-font font-semibold">8</span>
+            <input id="ridgeN" type="range" min="2" max="64" step="1" value="8" class="w-full mt-1" />
+          </label>
+          <div class="grid grid-cols-3 gap-3 mt-3 text-center">
+            <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">True length</div><div id="ridgeTrue" class="code-font font-bold text-slate-900 mt-0.5">—</div></div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Midpoint estimate</div><div id="ridgeEst" class="code-font font-bold text-rose-700 mt-0.5">—</div></div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Ratio est / true</div><div id="ridgeRatio" class="code-font font-bold text-slate-900 mt-0.5">—</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 Geodesics -->
+    <section id="geodesics" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">CONCEPT 07</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">Geodesics: the straightest possible paths</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          A <strong>geodesic</strong> is a curve that locally minimizes length (equivalently, energy) — the generalization of a straight line to curved spaces. Great circles on a sphere, straight lines in Euclidean space. Under the pullback metric \(\tilde{g}\), a geodesic between two prompts is the path along which the output distribution changes as <em>evenly and efficiently</em> as possible: constant speed, no ridge crossings that a detour could avoid.
+        </p>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base mt-3">
+          Classically, geodesics solve a second-order ODE involving Christoffel symbols — impractical in \(\mathbb{R}^{Ld}\) with a metric defined through a neural network. The practical route is <strong>variational</strong>: parametrize a family of curves with fixed endpoints, and minimize discrete energy by gradient descent. The Lab uses a Ritz–Galerkin sinusoidal basis,
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            \gamma_{\Theta}(t)
+            \;=\;
+            x_i + t\,(x_j - x_i) + \sum_{r=1}^{R} \theta_r \sin(\pi r t)
+          \]
+          <div class="mt-2 text-xs text-slate-600">Endpoints are exact for every \(\Theta\) since \(\sin(\pi r t)\) vanishes at \(t = 0, 1\). Optimize the modes \(\theta_r\) to minimize energy evaluated at \(N\) midpoints.</div>
+        </div>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          Two distances now compete. The straight segment's pullback length \(d_{\mathrm{path}}\) and the geodesic distance \(d_{\tilde{g}}\) (estimated by \(d_{\mathrm{geo}}\)). Their gap, and the gap from \(d_{\tilde{g}}\) down to the exact output distance \(d_{\mathrm{FR}}\), decompose the total excess of the straight segment:
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            \begin{aligned}
+              & d_{\mathrm{path}}(x_i, x_j) - d_{\mathrm{FR}}(p_i, p_j) \\[0.4em]
+              \;&=\;
+              \underbrace{\Delta_{\mathrm{in}} = d_{\mathrm{path}} - d_{\tilde{g}} \ge 0}_{\text{non-geodesicity}} \\[0.4em]
+              &\quad+\;
+              \underbrace{\Delta_{\mathrm{out}} = d_{\tilde{g}} - d_{\mathrm{FR}} \ge 0}_{\text{obstruction}}
+            \end{aligned}
+          \]
+          <div class="mt-2 text-xs text-slate-600">\(\Delta_{\mathrm{in}}\): what a better path in prompt space could save. \(\Delta_{\mathrm{out}}\): what no path can save, because the image \(F(\mathbb{R}^{Ld})\) is itself curved inside the simplex. This decomposition is the Lab's headline object.</div>
+        </div>
+        <div class="mt-5 rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-950 leading-relaxed">
+          <strong>The guardrail.</strong> Because \(F\) is 1-Lipschitz from \((\mathbb{R}^{Ld}, \tilde{g})\) to the Fisher–Rao simplex, every honest geodesic estimate must satisfy \(d_{\mathrm{geo}} / d_{\mathrm{FR}} \ge 1\). A computed value below \(1\) is not a discovery — it is a numerical error certificate. On Qwen3-0.6B at \(N = 8\), all 56 pairs violated it: quadrature tunneling, caught red-handed. <a href="index.html#tunneling" class="font-semibold underline">See the diagnostic →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 Curvature -->
+    <section id="curvature" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">CONCEPT 08</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">Curvature: why nearby paths diverge</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          Length and geodesics describe single paths. <strong>Curvature</strong> describes how paths interact: take two geodesics starting at the same prompt in slightly different edit directions — do they converge, stay parallel, or fly apart? The <strong>sectional curvature</strong> \(K(u, v)\) answers this for the plane spanned by two tangent vectors \(u, v\):
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            K(u, v)
+            \;=\;
+            \frac{\langle R(u, v)\, v,\; u \rangle}
+                 {\lVert u \rVert^2 \lVert v \rVert^2 - \langle u, v \rangle^2}
+          \]
+          <div class="mt-2 text-xs text-slate-600">\(R\) is the Riemann curvature tensor. \(K > 0\): sphere-like, geodesics converge. \(K = 0\): flat. \(K < 0\): saddle-like, geodesics diverge exponentially — nearby edits lead to very different places.</div>
+        </div>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          For prompt geometry, curvature is a <em>fragility</em> diagnostic. Strongly negative sectional curvature in a plane of edits means the model's response surface is saddle-like there: small differences in how you phrase or steer get amplified along the path. The Lab's Track 2 estimates horizontal sectional curvature of the pullback geometry via the Gauss equation for the Fisher–Rao sphere plus O'Neill's formula for Riemannian submersions (Concept 09):
+        </p>
+        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
+          \[
+            \begin{aligned}
+              K_{\mathcal{X}}(u, v)
+              \;&=\;
+              \frac{1}{4}
+              \;+\;
+              K_{\mathrm{Gauss}}(\bar{u}, \bar{v}) \\[0.3em]
+              &\quad-\;
+              \frac{3}{4}\, \bigl\| \mathcal{V}[X, Y] \bigr\|_2^{\,2}
+            \end{aligned}
+          \]
+          <div class="mt-2 text-xs text-slate-600">The \(+\tfrac{1}{4}\) is the sphere's ambient curvature; the last term is always \(\le 0\) and punishes non-commuting horizontal edits. In GPT-2 semantic edit planes it dominates: median \(K_{\mathcal{X}} \approx -6.7\).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 Fibers -->
+    <section id="fibers" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">CONCEPT 09</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">Fibers, vertical &amp; horizontal: what the model cannot see</h2>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+          Fix an output distribution \(p\). The set of all prompts producing it, \(F^{-1}(p)\), is called a <strong>fiber</strong>. Prompt space is foliated by fibers, one per distribution — like the level sets of a height function, but in \(Ld\) dimensions. At each prompt, tangent directions split in two:
+        </p>
+        <ul class="mt-4 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed list-disc pl-5">
+          <li><strong>Vertical directions</strong> \(\mathcal{V}_x = \ker dF_x\): tangent to the fiber, invisible to the output (to first order). Dimension at least \((L-1)d\) — most of prompt space.</li>
+          <li><strong>Horizontal directions</strong> \(\mathcal{H}_x = \mathcal{V}_x^{\perp}\) (orthogonality under \(\tilde{g}\)): the directions that actually move the distribution, and the only ones a geodesic needs. A map whose differential is surjective with this splitting is a <strong>Riemannian submersion</strong> — O'Neill's formula in Concept 08 is its curvature law.</li>
+        </ul>
+        <p class="text-slate-700 leading-relaxed text-sm sm:text-base mt-3">
+          The bracket term \(\mathcal{V}[X, Y]\) measures a subtle failure of commutativity: apply horizontal edit \(X\) then \(Y\), versus \(Y\) then \(X\) — the two endpoints differ by a vertical drift. When that drift is large, edit order matters and curvature plunges negative. For interpretability this is a precise version of a familiar frustration: steering vectors that do not compose.
+        </p>
+      </div>
+    </section>
+
+    <!-- 10 Practice -->
+    <section id="practice" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="concept-num text-xs font-bold text-indigo-600">CONCEPT 10</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 mb-3">Doing it honestly: numerical practice</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-slate-900 text-sm">JVPs, not Jacobians</div>
+            <p class="text-sm text-slate-600 mt-1 leading-relaxed">Every metric evaluation \(g_x(v,v) = \mathrm{Var}_{p(x)}(dz_x(v))\) is one forward-mode pass. Never form \(dF_x\) explicitly: it has \(V \times Ld\) entries.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-slate-900 text-sm">Quadrature is part of the geometry</div>
+            <p class="text-sm text-slate-600 mt-1 leading-relaxed">Midpoint rules converge as \(\mathcal{O}(N^{-2})\) for a <em>fixed</em> curve, but optimization against a coarse grid exploits the gaps. Re-evaluate frozen curves at \(N_{\mathrm{eval}} \gg N\) before believing a length.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-slate-900 text-sm">Always carry a guardrail</div>
+            <p class="text-sm text-slate-600 mt-1 leading-relaxed">Exact quantities like \(d_{\mathrm{FR}}\) bound your estimates: \(d_{\mathrm{geo}} \ge d_{\mathrm{FR}}\). A violated inequality localizes the bug better than any convergence plot.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-slate-900 text-sm">Declare your \(\varepsilon\) and your slice</div>
+            <p class="text-sm text-slate-600 mt-1 leading-relaxed">Results depend on the regularization \(\varepsilon\), the token position whose distribution defines \(F\), and the curve family. A geometric claim without these is not reproducible.</p>
+          </div>
+        </div>
+        <div class="mt-5 rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900 leading-relaxed">
+          <strong>Three misconceptions to drop.</strong> (1) <em>“Embedding distance is semantic distance.”</em> Only relative to a metric — Euclidean distance is the one ruler guaranteed to ignore the model. (2) <em>“The geodesic is a sequence of valid prompts.”</em> It is a curve in \(\mathbb{R}^{Ld}\); its interior points generally correspond to no token sequence. (3) <em>“Negative curvature means the model is broken.”</em> It means edits amplify and fail to commute in that plane — a measurable property, sometimes exactly what steering needs to know.
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept map -->
+    <section id="map" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 sm:px-8 py-5 border-b border-slate-200">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Concept → LLM translation table</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr><th class="px-5 py-3 font-semibold">Geometry</th><th class="px-5 py-3 font-semibold">In LLM terms</th><th class="px-5 py-3 font-semibold">Where the Lab uses it</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr><td class="px-5 py-2.5 font-semibold">Manifold</td><td class="px-5 py-2.5">Embedding space \(\mathbb{R}^{Ld}\); simplex \(\Delta^{V-1}\)</td><td class="px-5 py-2.5">The two spaces of the map \(F\)</td></tr>
+              <tr><td class="px-5 py-2.5 font-semibold">Tangent vector</td><td class="px-5 py-2.5">Edit / steering direction</td><td class="px-5 py-2.5">Curve velocities \(\dot{\gamma}(t)\)</td></tr>
+              <tr><td class="px-5 py-2.5 font-semibold">Differential \(dF_x\)</td><td class="px-5 py-2.5">Jacobian of logits/distribution; JVP in code</td><td class="px-5 py-2.5">Every metric evaluation</td></tr>
+              <tr><td class="px-5 py-2.5 font-semibold">Fisher metric</td><td class="px-5 py-2.5">Local KL geometry on outputs</td><td class="px-5 py-2.5">Exact \(d_{\mathrm{FR}}\), guardrail</td></tr>
+              <tr><td class="px-5 py-2.5 font-semibold">Pullback \(F^{*}g^{\mathrm{FR}}\)</td><td class="px-5 py-2.5">Model-aware ruler on prompts</td><td class="px-5 py-2.5">\(g_x(v,v) = \mathrm{Var}_{p(x)}(\dot{z})\)</td></tr>
+              <tr><td class="px-5 py-2.5 font-semibold">Geodesic</td><td class="px-5 py-2.5">Even, efficient interpolation / steering path</td><td class="px-5 py-2.5">\(d_{\mathrm{geo}}\), ridge flattening \(-81.3\%\)</td></tr>
+              <tr><td class="px-5 py-2.5 font-semibold">Sectional curvature</td><td class="px-5 py-2.5">Edit amplification &amp; non-commutativity</td><td class="px-5 py-2.5">Track 2: median \(K_{\mathcal{X}} \approx -6.7\)</td></tr>
+              <tr><td class="px-5 py-2.5 font-semibold">Fiber \(F^{-1}(p)\)</td><td class="px-5 py-2.5">All prompts with the same next-token distribution</td><td class="px-5 py-2.5">Vertical/horizontal splitting</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exercises -->
+    <section id="exercises" class="scroll-mt-20 py-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4">Checkpoints</h2>
+        <div class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+          <details class="rounded-xl border border-slate-200 p-4">
+            <summary class="font-semibold text-slate-900">1. Why is \(\sum_v \dot{p}_v = 0\) for any curve of distributions?</summary>
+            <p class="mt-2">Because \(\sum_v p_v(t) = 1\) for all \(t\); differentiating the constant \(1\) gives \(\sum_v \dot{p}_v = 0\). Tangent vectors to the simplex are exactly the vectors in \(\mathbb{R}^{V}\) summing to zero.</p>
+          </details>
+          <details class="rounded-xl border border-slate-200 p-4">
+            <summary class="font-semibold text-slate-900">2. A steering vector has huge Euclidean norm but \(g_x(v,v) \approx 0\). What is happening?</summary>
+            <p class="mt-2">The direction lies (nearly) in \(\ker dF_x\): it is vertical. It moves the embedding a lot and the output distribution almost not at all — at this prompt, to first order. The same vector may be potent at another prompt where the fiber orientation differs.</p>
+          </details>
+          <details class="rounded-xl border border-slate-200 p-4">
+            <summary class="font-semibold text-slate-900">3. Your optimizer reports \(d_{\mathrm{geo}} = 0.8\, d_{\mathrm{FR}}\). Celebrate or debug?</summary>
+            <p class="mt-2">Debug. The 1-Lipschitz chain \(d_{\mathrm{FR}} \le d_{\tilde{g}} \le \hat{d}_{\tilde{g}}\) forbids it. The usual culprit is quadrature tunneling: the discrete energy was minimized by hiding speed between sample points. Re-evaluate the frozen curve at much larger \(N_{\mathrm{eval}}\).</p>
+          </details>
+          <details class="rounded-xl border border-slate-200 p-4">
+            <summary class="font-semibold text-slate-900">4. Why does constant speed matter for geodesics?</summary>
+            <p class="mt-2">Energy \(E = \int s^2\) penalizes speed surges quadratically. For a fixed geometric path, \(E\) is minimized by traversing it at constant speed (\(L^2 \le E\), equality iff \(s\) constant). An energy-minimizing curve therefore cannot waste motion in bursts — which is why geodesics flatten sensitivity ridges instead of sprinting over them.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reading path -->
+    <section id="reading" class="scroll-mt-20 py-6">
+      <div class="bg-slate-900 rounded-2xl shadow-sm p-6 sm:p-8 text-slate-200">
+        <h2 class="text-xl sm:text-2xl font-bold text-white mb-3">Where to go next</h2>
+        <ol class="space-y-3 text-sm sm:text-base leading-relaxed list-decimal pl-5">
+          <li><strong class="text-white">This Lab's research page</strong> — the concepts above, measured on GPT-2 and Qwen3-0.6B, with data and notebooks. <a href="index.html" class="text-indigo-300 font-semibold underline">Beyond Straight Segments in Prompt Geometry →</a></li>
+          <li><strong class="text-white">Prompt Geometry</strong> (Cavanagh et al., <a href="https://arxiv.org/abs/2611.37472" target="_blank" rel="noopener noreferrer" class="text-indigo-300 font-semibold underline">arXiv:2611.37472</a>) — the reference work this primer supports.</li>
+          <li><strong class="text-white">Information geometry</strong> — Amari &amp; Nagaoka, <em>Methods of Information Geometry</em>: Fisher metric, dual connections, Čencov's theorem.</li>
+          <li><strong class="text-white">Riemannian geometry</strong> — do Carmo, <em>Riemannian Geometry</em>, or Lee, <em>Introduction to Riemannian Manifolds</em>: geodesics, curvature, submersions and O'Neill's formulas.</li>
+        </ol>
+        <p class="mt-5 text-sm text-slate-400 leading-relaxed">Written as a companion to the LLM Surgery Lab by Habib Bayo. Corrections and questions are welcome via the <a href="https://github.com/BayoHabib/llm-surgery-lab" target="_blank" rel="noopener noreferrer" class="text-indigo-300 underline">GitHub repository</a>.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+          throwOnError: false
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    });
+
+    // --- Interactive 1: Bernoulli Fisher geometry ---
+    const bernP = document.getElementById("bernP"), bernQ = document.getElementById("bernQ");
+    function fmt(x, d) { return x.toFixed(d === undefined ? 3 : d); }
+    function updateBern() {
+      const p = parseFloat(bernP.value), q = parseFloat(bernQ.value);
+      document.getElementById("bernPVal").textContent = fmt(p, 2);
+      document.getElementById("bernQVal").textContent = fmt(q, 2);
+      const dFR = 2 * Math.abs(Math.asin(Math.sqrt(p)) - Math.asin(Math.sqrt(q)));
+      const kl = (a, b) => a * Math.log(a / b) + (1 - a) * Math.log((1 - a) / (1 - b));
+      document.getElementById("bernEucl").textContent = fmt(Math.abs(p - q));
+      document.getElementById("bernFR").textContent = fmt(dFR);
+      document.getElementById("bernG").textContent = fmt(1 / (p * (1 - p)), 2);
+      document.getElementById("bernKL").textContent = fmt(kl(p, q) + kl(q, p));
+    }
+    bernP.addEventListener("input", updateBern);
+    bernQ.addEventListener("input", updateBern);
+    updateBern();
+
+    // --- Interactive 2: quadrature tunneling toy ---
+    const ridgeN = document.getElementById("ridgeN");
+    const canvas = document.getElementById("ridgeCanvas");
+    const speed = t => 0.3 + 3.0 * Math.exp(-Math.pow((t - 0.5) / 0.04, 2));
+    function trueLength() {
+      let s = 0; const M = 20000;
+      for (let i = 0; i < M; i++) s += speed((i + 0.5) / M);
+      return s / M;
+    }
+    const TRUE_LEN = trueLength();
+    function updateRidge() {
+      const N = parseInt(ridgeN.value, 10);
+      document.getElementById("ridgeNVal").textContent = N;
+      let est = 0;
+      const pts = [];
+      for (let i = 0; i < N; i++) { const t = (i + 0.5) / N; est += speed(t) / N; pts.push(t); }
+      document.getElementById("ridgeTrue").textContent = fmt(TRUE_LEN);
+      document.getElementById("ridgeEst").textContent = fmt(est);
+      document.getElementById("ridgeRatio").textContent = fmt(est / TRUE_LEN, 2) + "×";
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height, pad = 36;
+      const x = t => pad + t * (W - 2 * pad);
+      const y = s => H - pad - (s / 3.6) * (H - 2 * pad);
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad, H - pad); ctx.lineTo(W - pad, H - pad); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, H - pad); ctx.stroke();
+      ctx.fillStyle = "#64748b"; ctx.font = "13px Inter, sans-serif";
+      ctx.fillText("t", W - pad + 8, H - pad + 4);
+      ctx.fillText("s(t)", 4, pad - 10);
+      ctx.strokeStyle = "#4f46e5"; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let i = 0; i <= 400; i++) { const t = i / 400; const px = x(t), py = y(speed(t)); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+      ctx.stroke();
+      ctx.fillStyle = "#e11d48";
+      for (const t of pts) { ctx.beginPath(); ctx.arc(x(t), y(speed(t)), 4.5, 0, 2 * Math.PI); ctx.fill(); }
+    }
+    ridgeN.addEventListener("input", updateRidge);
+    updateRidge();
+  </script>
+</body>
+</html>

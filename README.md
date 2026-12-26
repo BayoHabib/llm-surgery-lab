@@ -8,6 +8,10 @@ Research note by **Habib Bayo** — December 2026.
 
 **Live page:** https://bayohabib.github.io/llm-surgery-lab/
 
+**Primer:** [Differential Geometry for LLMs](https://bayohabib.github.io/llm-surgery-lab/geometry-primer.html)
+— an introduction to manifolds, metrics, Fisher information, pullbacks,
+geodesics and curvature, and their role in prompt geometry.
+
 Companion note to *Prompt Geometry: Pullback Fisher Metrics for LLM
 Interpretability* (Cavanagh et al., arXiv:2611.37472). Instead of integrating
 the pullback Fisher–Rao metric along the straight Euclidean segment between
@@ -43,6 +47,8 @@ a numerical failure mode.
 ## Repository contents
 
 - [`index.html`](index.html) — the interactive research page (GitHub Pages).
+- [`geometry-primer.html`](geometry-primer.html) — primer page: differential
+  geometry concepts and their link to LLMs (GitHub Pages).
 - [`data/gpt2_v3_results.csv`](data/gpt2_v3_results.csv) — GPT-2, 75 pairs
   (5 families, including the Euclidean-matched random control).
 - [`data/qwen3_0.6b_results.csv`](data/qwen3_0.6b_results.csv) — Qwen3-0.6B,
