@@ -14,6 +14,9 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
     :root {
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -37,10 +40,14 @@
       font-family: var(--font-mono);
     }
     .eq-box {
-      font-family: var(--font-serif);
       background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
       border-left: 4px solid #4f46e5;
     }
+    .katex { font-size: 1.06em; }
+    .eq-box .katex-display { margin: 0.35em 0; }
+    .eq-box .katex { font-size: 1.12em; }
+    #theoryPanel .katex-display { margin: 0.2em 0; }
+    #theoryPanel .katex { color: inherit; }
     .pill-active {
       background-color: #1e293b;
       color: #ffffff;
@@ -111,7 +118,7 @@
       </h1>
 
       <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-        Variational estimation of pullback Fisher–Rao geodesics in LLM embedding space improves output-divergence alignment to <strong class="text-slate-900">Spearman ρ = +0.998</strong> on GPT-2 and flattens speed ridges by <strong class="text-slate-900">81.3%</strong>—while exposing a critical <strong class="text-rose-700">quadrature tunneling</strong> failure mode on Qwen3-0.6B that is caught with 100% accuracy by the 1-Lipschitz check <span class="code-font text-sm bg-slate-100 px-1.5 py-0.5 rounded">d_geo / d_FR ≥ 1</span>.
+        Variational estimation of pullback Fisher–Rao geodesics in LLM embedding space improves output-divergence alignment to <strong class="text-slate-900">Spearman \(\rho = +0.998\)</strong> on GPT-2 and flattens speed ridges by <strong class="text-slate-900">81.3%</strong>—while exposing a critical <strong class="text-rose-700">quadrature tunneling</strong> failure mode on Qwen3-0.6B that is caught with 100% accuracy by the 1-Lipschitz check <span class="bg-slate-100 px-1.5 py-0.5 rounded">\(d_{\mathrm{geo}} / d_{\mathrm{FR}} \ge 1\)</span>.
       </p>
 
       <!-- Action Buttons -->
@@ -139,7 +146,7 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <div class="text-xs font-semibold uppercase tracking-wider text-indigo-600">GPT-2 Alignment</div>
           <div class="mt-1 text-3xl font-extrabold text-slate-900">+0.998</div>
-          <p class="mt-1 text-xs text-slate-600">Spearman ρ with symmetric KL (up from +0.914 straight-path; exact <span class="math">d</span><sub>FR</sub> = +1.000).</p>
+          <p class="mt-1 text-xs text-slate-600">Spearman \(\rho\) with symmetric KL (up from +0.914 straight-path; exact \(d_{\mathrm{FR}}\) = +1.000).</p>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Ridge Flattening</div>
@@ -149,12 +156,12 @@
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <div class="text-xs font-semibold uppercase tracking-wider text-rose-600">Qwen3 Tunneling</div>
           <div class="mt-1 text-3xl font-extrabold text-slate-900">56 / 56</div>
-          <p class="mt-1 text-xs text-slate-600">Pairs violating the 1-Lipschitz bound at <span class="math">N</span> = 8 (median ratio 0.452; walls up to 324×).</p>
+          <p class="mt-1 text-xs text-slate-600">Pairs violating the 1-Lipschitz bound at \(N = 8\) (median ratio 0.452; walls up to 324×).</p>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <div class="text-xs font-semibold uppercase tracking-wider text-amber-600">1-Lipschitz Guardrail</div>
           <div class="mt-1 text-3xl font-extrabold text-slate-900">100%</div>
-          <p class="mt-1 text-xs text-slate-600">Sensitivity &amp; specificity of <span class="code-font">d_geo/d_FR ≥ 1</span> across <span class="math">N</span><sub>eval</sub> = 8 → 64 re-evaluation.</p>
+          <p class="mt-1 text-xs text-slate-600">Sensitivity &amp; specificity of \(d_{\mathrm{geo}}/d_{\mathrm{FR}} \ge 1\) across \(N_{\mathrm{eval}}\) = 8 → 64 re-evaluation.</p>
         </div>
       </div>
     </section>
@@ -164,28 +171,24 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
         <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4">Abstract &amp; Geometric Decomposition</h2>
         <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
-          In <em>Prompt Geometry</em> (Cavanagh et al., 2026), sensitivity to prompt rephrasing is quantified by integrating the pullback Fisher–Rao metric along the straight Euclidean segment (<span class="math">d</span><sub>path</sub>) between token-aligned embeddings. While far superior to model-agnostic Euclidean or cosine distances, a straight line is not a geodesic of the pullback metric: whenever it cuts across a high-curvature sensitivity ridge, it overestimates the true Riemannian distance by a non-geodesicity excess <span class="math">Δ</span><sub>in</sub>.
+          In <em>Prompt Geometry</em> (Cavanagh et al., 2026), sensitivity to prompt rephrasing is quantified by integrating the pullback Fisher–Rao metric along the straight Euclidean segment (\(d_{\mathrm{path}}\)) between token-aligned embeddings. While far superior to model-agnostic Euclidean or cosine distances, a straight line is not a geodesic of the pullback metric: whenever it cuts across a high-curvature sensitivity ridge, it overestimates the true Riemannian distance by a non-geodesicity excess \(\Delta_{\mathrm{in}}\).
         </p>
 
         <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
-          <div class="text-base sm:text-lg text-slate-900 whitespace-nowrap">
-            <span class="math">d</span><sub>path</sub>(<span class="math">x<sub>i</sub></span>, <span class="math">x<sub>j</sub></span>) &minus; <span class="math">d</span><sub>FR</sub>(<span class="math">p<sub>i</sub></span>, <span class="math">p<sub>j</sub></span>)
-            &nbsp;=&nbsp;
-            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-semibold">
-              <span class="math">Δ</span><sub>in</sub> = <span class="math">d</span><sub>path</sub> &minus; <span class="math">d</span><sub><span class="math-rm">g̃</span></sub> &ge; 0
-            </span>
-            &nbsp;+&nbsp;
-            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-semibold">
-              <span class="math">Δ</span><sub>out</sub> = <span class="math">d</span><sub><span class="math-rm">g̃</span></sub> &minus; <span class="math">d</span><sub>FR</sub> &ge; 0
-            </span>
-          </div>
-          <div class="mt-2 text-xs text-slate-600 font-sans">
-            Exact split between <strong>straight-segment non-geodesicity</strong> (<span class="math">Δ</span><sub>in</sub>) and <strong>image-manifold obstruction</strong> (<span class="math">Δ</span><sub>out</sub>).
+          \[
+            d_{\mathrm{path}}(x_i, x_j) - d_{\mathrm{FR}}(p_i, p_j)
+            \;=\;
+            \underbrace{\Delta_{\mathrm{in}} = d_{\mathrm{path}} - d_{\tilde{g}} \ge 0}_{\text{straight-segment non-geodesicity}}
+            \;+\;
+            \underbrace{\Delta_{\mathrm{out}} = d_{\tilde{g}} - d_{\mathrm{FR}} \ge 0}_{\text{image-manifold obstruction}}
+          \]
+          <div class="mt-2 text-xs text-slate-600">
+            Exact split between <strong>straight-segment non-geodesicity</strong> (\(\Delta_{\mathrm{in}}\)) and <strong>image-manifold obstruction</strong> (\(\Delta_{\mathrm{out}}\)). Here \(d_{\tilde{g}}\) is the true geodesic distance of the regularized pullback metric \(\tilde{g} = g + \varepsilon I\).
           </div>
         </div>
 
         <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
-          We formalize discrete Ritz–Galerkin geodesic optimization on the regularized metric <span class="math">g̃<sub>x</sub></span> = <span class="math">g<sub>x</sub></span> + <span class="math">εI</span>, establish five mathematical guarantees, and run a controlled empirical audit on GPT-2 (<span class="math">n</span> = 75, including a Euclidean-matched random control group) and Qwen3-0.6B (<span class="math">n</span> = 56). On GPT-2, geodesics eliminate most of <span class="math">Δ</span><sub>in</sub>, approaching the exact Fisher–Rao lower bound within 4.5% (<span class="math">d</span><sub>geo</sub>/<span class="math">d</span><sub>FR</sub> = 1.045 median). On Qwen3-0.6B, however, coarse <span class="math">N</span> = 8 quadrature allows Adam to tunnel between evaluation nodes—an artifact immediately exposed by re-evaluating the frozen curve at <span class="math">N</span><sub>eval</sub> = 64.
+          We formalize discrete Ritz–Galerkin geodesic optimization on the regularized metric \(\tilde{g}_x = g_x + \varepsilon I\), establish five mathematical guarantees, and run a controlled empirical audit on GPT-2 (\(n = 75\), including a Euclidean-matched random control group) and Qwen3-0.6B (\(n = 56\)). On GPT-2, geodesics eliminate most of \(\Delta_{\mathrm{in}}\), approaching the exact Fisher–Rao lower bound within 4.5% (\(d_{\mathrm{geo}}\)/\(d_{\mathrm{FR}}\) = 1.045 median). On Qwen3-0.6B, however, coarse \(N = 8\) quadrature allows Adam to tunnel between evaluation nodes—an artifact immediately exposed by re-evaluating the frozen curve at \(N_{\mathrm{eval}}\) = 64.
         </p>
       </div>
     </section>
@@ -215,7 +218,7 @@
     <section id="gpt2-results" class="scroll-mt-20 py-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
         <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">GPT-2 Empirical Audit (<span class="math">n</span> = 75)</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">GPT-2 Empirical Audit (\(n = 75\))</h2>
           <p class="text-sm text-slate-600 mt-1">Interactive exploration of all 75 aligned prompt pairs across 5 families (including the Euclidean-matched control).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2" id="familyFilters">
@@ -235,11 +238,11 @@
           <div id="statCount" class="text-xl font-bold text-slate-900 mt-0.5">75</div>
         </div>
         <div class="bg-white rounded-xl p-4 border border-slate-200">
-          <div class="text-xs text-slate-500 font-medium">Median <span class="math">d</span><sub>geo</sub> / <span class="math">d</span><sub>FR</sub></div>
+          <div class="text-xs text-slate-500 font-medium">Median \(d_{\mathrm{geo}}\) / \(d_{\mathrm{FR}}\)</div>
           <div id="statRatio" class="text-xl font-bold text-indigo-700 mt-0.5">1.045</div>
         </div>
         <div class="bg-white rounded-xl p-4 border border-slate-200">
-          <div class="text-xs text-slate-500 font-medium">Median Excess <span class="math">ρ</span><sub>geo</sub></div>
+          <div class="text-xs text-slate-500 font-medium">Median Excess \(\rho_{\mathrm{geo}}\)</div>
           <div id="statRho" class="text-xl font-bold text-slate-900 mt-0.5">+0.255</div>
         </div>
         <div class="bg-white rounded-xl p-4 border border-slate-200">
@@ -253,8 +256,8 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">(a) Fidelity to Exact Fisher–Rao Bound <span class="math">d</span><sub>FR</sub></h3>
-              <p class="text-xs text-slate-500">Geodesics hug the theoretical lower bound <span class="math">y</span> = <span class="math">d</span><sub>FR</sub> (72/75 pairs ≥ 1).</p>
+              <h3 class="text-sm font-bold text-slate-900">(a) Fidelity to Exact Fisher–Rao Bound \(d_{\mathrm{FR}}\)</h3>
+              <p class="text-xs text-slate-500">Geodesics hug the theoretical lower bound \(y = d_{\mathrm{FR}}\) (72/75 pairs with ratio \(\ge 1\)).</p>
             </div>
             <div class="flex items-center gap-3 text-xs">
               <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700">
@@ -279,7 +282,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div class="mb-3">
             <h3 class="text-sm font-bold text-slate-900">(b) Speed-Profile Flattening Across Families</h3>
-            <p class="text-xs text-slate-500">Mean speed coefficient of variation CV(<span class="math">s</span>): geodesic cuts speed spikes on 75/75 pairs.</p>
+            <p class="text-xs text-slate-500">Mean speed coefficient of variation \(\mathrm{CV}(s)\): geodesic cuts speed spikes on 75/75 pairs.</p>
           </div>
           <div class="relative h-72">
             <canvas id="gpt2CvChart"></canvas>
@@ -300,14 +303,14 @@
           <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">Control Lock 2 · Ridge Anatomy</div>
           <h4 class="font-bold text-slate-900 text-sm mb-2">Distributional Tail Reorganization</h4>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Geodesics cut CV(<span class="math">s</span>) from 0.376 (<span class="code-font">lerp</span>) and 0.369 (<span class="code-font">slerp</span>) down to <strong>0.068</strong> (Spearman(CV<sub>lerp</sub>, <span class="math">ρ</span><sub>geo</sub>) = +0.513, <span class="math">p</span> = 2.51×10<sup>−6</sup>). On the top-5 pairs, the top-1 token remains invariant at <span class="math">t</span> = 0.5: ridges arise from rapid reorganization of the probability tail.
+            Geodesics cut \(\mathrm{CV}(s)\) from 0.376 (<span class="code-font">lerp</span>) and 0.369 (<span class="code-font">slerp</span>) down to <strong>0.068</strong> (\(\mathrm{Spearman}(\mathrm{CV}_{\mathrm{lerp}}, \rho_{\mathrm{geo}}) = +0.513\), \(p = 2.51 \times 10^{-6}\)). On the top-5 pairs, the top-1 token remains invariant at \(t = 0.5\): ridges arise from rapid reorganization of the probability tail.
           </p>
         </div>
         <div class="bg-white rounded-2xl p-5 border border-slate-200">
           <div class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-1">Control Lock 3 · Euclidean Confound</div>
           <h4 class="font-bold text-slate-900 text-sm mb-2">Nuanced Family Verdict (<span class="code-font">random_matched</span>)</h4>
           <p class="text-xs text-slate-600 leading-relaxed">
-            HC3 OLS (<span class="math">n</span> = 75, <span class="math">R</span><sup>2</sup> = 0.233, ref = <span class="code-font">random_matched</span>) shows <span class="math">d</span><sub>eucl</sub> is the primary driver (+0.0761, <span class="math">p</span> = 0.0001), while <span class="code-font">known_fragile</span> (+0.1821, <span class="math">p</span> = 0.0031) and <span class="code-font">adversarial</span> (+0.0980, <span class="math">p</span> = 0.0484) retain a positive residual—though paired Wilcoxon on 11 strictly matched pairs (|Δ<span class="math">d</span><sub>eucl</sub>| &lt; 0.2) is non-significant (<span class="math">p</span> = 0.6377).
+            HC3 OLS (\(n = 75\), \(R^2 = 0.233\), ref = <span class="code-font">random_matched</span>) shows \(d_{\mathrm{eucl}}\) is the primary driver (+0.0761, \(p = 0.0001\)), while <span class="code-font">known_fragile</span> (+0.1821, \(p = 0.0031\)) and <span class="code-font">adversarial</span> (+0.0980, \(p = 0.0484\)) retain a positive residual—though paired Wilcoxon on 11 strictly matched pairs (\(|\Delta d_{\mathrm{eucl}}| < 0.2\)) is non-significant (\(p = 0.6377\)).
           </p>
         </div>
       </div>
@@ -315,7 +318,7 @@
       <!-- Spearman Comparison Table -->
       <div class="mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900">Table 1 · Spearman Correlation with Symmetric KL (<span class="math">D</span><sub>KL</sub><sup>sym</sup>, 95% Bootstrap CI)</h3>
+          <h3 class="text-sm font-bold text-slate-900">Table 1 · Spearman Correlation with Symmetric KL (\(D_{\mathrm{KL}}^{\mathrm{sym}}\), 95% Bootstrap CI)</h3>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
@@ -323,43 +326,43 @@
               <tr>
                 <th class="px-5 py-3 font-semibold">Distance</th>
                 <th class="px-5 py-3 font-semibold">Construction</th>
-                <th class="px-5 py-3 font-semibold">GPT-2 v3 (<span class="math">n</span> = 75)</th>
-                <th class="px-5 py-3 font-semibold">Qwen3-0.6B (<span class="math">n</span> = 56, <span class="math">N</span> = 8)</th>
+                <th class="px-5 py-3 font-semibold">GPT-2 v3 (\(n = 75\))</th>
+                <th class="px-5 py-3 font-semibold">Qwen3-0.6B (\(n = 56\), \(N = 8\))</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
               <tr>
-                <td class="px-5 py-2.5 font-mono font-semibold">d_eucl</td>
-                <td class="px-5 py-2.5">Euclidean norm ||<span class="math">x<sub>j</sub></span> − <span class="math">x<sub>i</sub></span>||<sub>2</sub></td>
+                <td class="px-5 py-2.5 font-semibold">\(d_{\mathrm{eucl}}\)</td>
+                <td class="px-5 py-2.5">Euclidean norm \(\lVert x_j - x_i \rVert_2\)</td>
                 <td class="px-5 py-2.5">+0.308 [+0.096, +0.500]</td>
-                <td class="px-5 py-2.5">+0.294 (<span class="math">p</span> = 2.79×10<sup>−2</sup>)</td>
+                <td class="px-5 py-2.5">+0.294 (\(p = 2.79 \times 10^{-2}\))</td>
               </tr>
               <tr>
-                <td class="px-5 py-2.5 font-mono font-semibold">d_base</td>
-                <td class="px-5 py-2.5">Local Fisher metric at endpoint <span class="math">x<sub>i</sub></span></td>
+                <td class="px-5 py-2.5 font-semibold">\(d_{\mathrm{base}}\)</td>
+                <td class="px-5 py-2.5">Local Fisher metric at endpoint \(x_i\)</td>
                 <td class="px-5 py-2.5">+0.673 [+0.522, +0.780]</td>
-                <td class="px-5 py-2.5">+0.483 (<span class="math">p</span> = 1.61×10<sup>−4</sup>)</td>
+                <td class="px-5 py-2.5">+0.483 (\(p = 1.61 \times 10^{-4}\))</td>
               </tr>
               <tr>
-                <td class="px-5 py-2.5 font-mono font-semibold">d_path</td>
+                <td class="px-5 py-2.5 font-semibold">\(d_{\mathrm{path}}\)</td>
                 <td class="px-5 py-2.5">Straight-segment Fisher integral (<span class="code-font">lerp</span>)</td>
                 <td class="px-5 py-2.5">+0.914 [+0.848, +0.950]</td>
                 <td class="px-5 py-2.5">+0.768 [+0.584, +0.894]</td>
               </tr>
               <tr>
-                <td class="px-5 py-2.5 font-mono font-semibold">d_slerp</td>
+                <td class="px-5 py-2.5 font-semibold">\(d_{\mathrm{slerp}}\)</td>
                 <td class="px-5 py-2.5">Spherical arc Fisher integral (<span class="code-font">slerp</span>)</td>
                 <td class="px-5 py-2.5">+0.897 [+0.803, +0.951]</td>
                 <td class="px-5 py-2.5 text-slate-400">—</td>
               </tr>
               <tr class="bg-indigo-50/60">
-                <td class="px-5 py-2.5 font-mono font-bold text-indigo-900">d_geo</td>
-                <td class="px-5 py-2.5 font-medium text-indigo-950">Ritz–Galerkin geodesic (<span class="math">N</span> = 8)</td>
+                <td class="px-5 py-2.5 font-bold text-indigo-900">\(d_{\mathrm{geo}}\)</td>
+                <td class="px-5 py-2.5 font-medium text-indigo-950">Ritz–Galerkin geodesic (\(N = 8\))</td>
                 <td class="px-5 py-2.5 font-bold text-indigo-700">+0.998 [+0.993, +0.999]</td>
                 <td class="px-5 py-2.5 text-rose-700 font-semibold">+0.660* [+0.465, +0.803]</td>
               </tr>
               <tr>
-                <td class="px-5 py-2.5 font-mono font-semibold">d_FR</td>
+                <td class="px-5 py-2.5 font-semibold">\(d_{\mathrm{FR}}\)</td>
                 <td class="px-5 py-2.5">Exact simplex Fisher–Rao distance</td>
                 <td class="px-5 py-2.5">+1.000 [+0.999, +1.000]</td>
                 <td class="px-5 py-2.5 text-slate-400">—</td>
@@ -368,7 +371,7 @@
           </table>
         </div>
         <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-500">
-          * On Qwen3-0.6B at <span class="math">N</span> = 8, the drop of <span class="code-font">d_geo</span> below <span class="code-font">d_path</span> is caused by quadrature tunneling (see Diagnostic below).
+          * On Qwen3-0.6B at \(N = 8\), the drop of \(d_{\mathrm{geo}}\) below \(d_{\mathrm{path}}\) is caused by quadrature tunneling (see Diagnostic below).
         </div>
       </div>
     </section>
@@ -379,7 +382,7 @@
         <div>
           <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800 mb-1.5">Critical Numerical Finding</span>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Cross-Architecture Audit: Quadrature Tunneling</h2>
-          <p class="text-sm text-slate-600 mt-1">Re-evaluating the frozen <span class="math">N</span> = 8 curve <span class="math">γ</span><sub>Θ*</sub> at <span class="math">N</span><sub>eval</sub> ∈ {8, 16, 32, 64} on the exact same 8 diagnostic pairs.</p>
+          <p class="text-sm text-slate-600 mt-1">Re-evaluating the frozen \(N = 8\) curve \(\gamma_{\Theta^*}\) at \(N_{\mathrm{eval}} \in \{8, 16, 32, 64\}\) on the exact same 8 diagnostic pairs.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5" id="modelToggleGroup">
@@ -413,7 +416,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div class="mb-3">
-            <h3 class="text-sm font-bold text-slate-900">(a) Ratio <span class="math">d</span><sub>geo</sub>(<span class="math">N</span><sub>eval</sub>) / <span class="math">d</span><sub>FR</sub> (Log Scale)</h3>
+            <h3 class="text-sm font-bold text-slate-900">(a) Ratio \(d_{\mathrm{geo}}\)(\(N_{\mathrm{eval}}\)) / \(d_{\mathrm{FR}}\) (Log Scale)</h3>
             <p class="text-xs text-slate-500">All 8 Qwen3 pairs jump from &lt; 1 to 1.46×–12.70×; 7/8 valid GPT-2 pairs stay flat (only Pair 5 &lt; 1 drifts).</p>
           </div>
           <div class="relative h-72">
@@ -423,8 +426,8 @@
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div class="mb-3">
-            <h3 class="text-sm font-bold text-slate-900">(b) Sign Flip of Apparent Gain <span class="math">ρ</span><sub>geo</sub> (<span class="math">N</span> = 8 → 64)</h3>
-            <p class="text-xs text-slate-500">On Qwen3-0.6B, 7/8 pairs flip negative (down to −3.558), proving the <span class="math">N</span> = 8 gain was a quadrature illusion.</p>
+            <h3 class="text-sm font-bold text-slate-900">(b) Sign Flip of Apparent Gain \(\rho_{\mathrm{geo}}\) (\(N = 8\) → 64)</h3>
+            <p class="text-xs text-slate-500">On Qwen3-0.6B, 7/8 pairs flip negative (down to −3.558), proving the \(N = 8\) gain was a quadrature illusion.</p>
           </div>
           <div class="relative h-72">
             <canvas id="tunnelingFlipChart"></canvas>
@@ -441,7 +444,7 @@
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">Methodological Guardrail (1-Lipschitz Test)</h3>
             <p class="mt-1 text-xs sm:text-sm text-indigo-200 leading-relaxed">
-              Every variational Fisher pullback geodesic in an LLM must satisfy <span class="code-font bg-indigo-900 px-1.5 py-0.5 rounded text-white">d_geo / d_FR ≥ 1</span> and remain stable under fine grid re-evaluation (<span class="math">N</span><sub>eval</sub> &gt; <span class="math">N</span>). On Qwen3-0.6B at <span class="math">N</span> = 8, Adam compressed speed walls of <strong>55.44</strong> (135× median) and <strong>65.27</strong> (324× median) into the gaps between midpoint nodes. On our 16 model–pair diagnostics, the 1-Lipschitz check achieves <strong>100% sensitivity and 100% specificity</strong>—catching all 8 Qwen3 failures and the sole drifting GPT-2 pair (Pair 5, 0.966 → 1.959).
+              Every variational Fisher pullback geodesic in an LLM must satisfy <span class="bg-indigo-900 px-1.5 py-0.5 rounded text-white">\(d_{\mathrm{geo}} / d_{\mathrm{FR}} \ge 1\)</span> and remain stable under fine grid re-evaluation (\(N_{\mathrm{eval}} > N\)). On Qwen3-0.6B at \(N = 8\), Adam compressed speed walls of <strong>55.44</strong> (135× median) and <strong>65.27</strong> (324× median) into the gaps between midpoint nodes. On our 16 model–pair diagnostics, the 1-Lipschitz check achieves <strong>100% sensitivity and 100% specificity</strong>—catching all 8 Qwen3 failures and the sole drifting GPT-2 pair (Pair 5, 0.966 → 1.959).
             </p>
           </div>
         </div>
@@ -459,12 +462,12 @@
               <tr>
                 <th class="px-4 py-2.5 font-semibold">#</th>
                 <th class="px-4 py-2.5 font-semibold">Family &amp; Edit</th>
-                <th class="px-4 py-2.5 font-semibold text-indigo-700">GPT-2 <span class="math">r</span><sub>8</sub></th>
-                <th class="px-4 py-2.5 font-semibold text-indigo-700">GPT-2 <span class="math">r</span><sub>64</sub></th>
-                <th class="px-4 py-2.5 font-semibold text-indigo-700">GPT-2 <span class="math">ρ</span><sub>8</sub> → <span class="math">ρ</span><sub>64</sub></th>
-                <th class="px-4 py-2.5 font-semibold text-rose-700">Qwen3 <span class="math">r</span><sub>8</sub></th>
-                <th class="px-4 py-2.5 font-semibold text-rose-700">Qwen3 <span class="math">r</span><sub>64</sub></th>
-                <th class="px-4 py-2.5 font-semibold text-rose-700">Qwen3 <span class="math">ρ</span><sub>8</sub> → <span class="math">ρ</span><sub>64</sub></th>
+                <th class="px-4 py-2.5 font-semibold text-indigo-700">GPT-2 \(r_8\)</th>
+                <th class="px-4 py-2.5 font-semibold text-indigo-700">GPT-2 \(r_{64}\)</th>
+                <th class="px-4 py-2.5 font-semibold text-indigo-700">GPT-2 \(\rho_8 \to \rho_{64}\)</th>
+                <th class="px-4 py-2.5 font-semibold text-rose-700">Qwen3 \(r_8\)</th>
+                <th class="px-4 py-2.5 font-semibold text-rose-700">Qwen3 \(r_{64}\)</th>
+                <th class="px-4 py-2.5 font-semibold text-rose-700">Qwen3 \(\rho_8 \to \rho_{64}\)</th>
               </tr>
             </thead>
             <tbody id="quadTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
@@ -481,24 +484,24 @@
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">From Geodesics to Intrinsic Sectional Curvature</h2>
         </div>
         <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
-          Because the pullback metric <span class="math">g<sub>x</sub></span> has a high-dimensional kernel (rank ≤ min(<span class="math">Ld</span>, <span class="math">D</span>)), prompt space is foliated by invariance fibers <span class="math">F</span><sup>−1</sup>(<span class="math">p</span>). Geodesics reveal <em>where</em> straight linear steering cuts across sensitivity ridges, but the underlying geometric obstruction is governed by the <strong>horizontal sectional curvature</strong> <span class="math">K<sub>𝒳</sub></span>(<span class="math">u</span>, <span class="math">v</span>). Combining the Gauss equation for the Fisher–Rao sphere <span class="math">𝕊</span><sup><span class="math">V</span>−1</sup>(2) (ambient curvature +1/4) with O'Neill's Riemannian submersion formula yields:
+          Because the pullback metric \(g_x\) has a high-dimensional kernel (\(\mathrm{rank} \le \min(Ld, D)\)), prompt space is foliated by invariance fibers \(F^{-1}(p)\). Geodesics reveal <em>where</em> straight linear steering cuts across sensitivity ridges, but the underlying geometric obstruction is governed by the <strong>horizontal sectional curvature</strong> \(K_{\mathcal{X}}(u, v)\). Combining the Gauss equation for the Fisher–Rao sphere \(\mathbb{S}^{V-1}(2)\) (ambient curvature \(+\tfrac{1}{4}\)) with O'Neill's Riemannian submersion formula yields:
         </p>
         <div class="eq-box rounded-xl p-4 my-5 text-center overflow-x-auto">
-          <div class="text-base sm:text-lg text-slate-900 whitespace-nowrap">
-            <span class="math">K<sub>𝒳</sub></span>(<span class="math">u</span>, <span class="math">v</span>)
-            &nbsp;=&nbsp;
-            <span class="math-rm">¼</span>
-            &nbsp;+&nbsp;
-            <span class="math">K</span><sub>Gauss</sub>(<span class="math">ū</span>, <span class="math">v̄</span>)
-            &nbsp;&minus;&nbsp;
-            <span class="math-rm">¾</span> ||<span class="math">𝒱</span>[<span class="math">X</span>, <span class="math">Y</span>]||<sub>2</sub><sup>2</sup>
-          </div>
-          <div class="mt-1.5 text-xs text-slate-600 font-sans">
-            Negative O'Neill contribution from non-commuting horizontal edits (<span class="math">𝒱</span>[<span class="math">X</span>, <span class="math">Y</span>] ≠ 0) drives geodesic divergence and prompt fragility.
+          \[
+            K_{\mathcal{X}}(u, v)
+            \;=\;
+            \frac{1}{4}
+            \;+\;
+            K_{\mathrm{Gauss}}(\bar{u}, \bar{v})
+            \;-\;
+            \frac{3}{4}\, \bigl\| \mathcal{V}[X, Y] \bigr\|_2^{\,2}
+          \]
+          <div class="mt-1.5 text-xs text-slate-600">
+            Negative O'Neill contribution from non-commuting horizontal edits (\(\mathcal{V}[X, Y] \ne 0\)) drives geodesic divergence and prompt fragility.
           </div>
         </div>
         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Ongoing experiments estimate <span class="math">K<sub>𝒳</sub></span> directly on GPT-2 and Qwen3-0.6B via randomized SVD (Halko–Martinsson–Tropp), <span class="code-font">float64</span> re-orthogonalization (MGS2), Tikhonov L-curve filtering, nested AD / Richardson cross-checks, and finite horizontal holonomy loops.
+          Ongoing experiments estimate \(K_{\mathcal{X}}\) directly on GPT-2 and Qwen3-0.6B via randomized SVD (Halko–Martinsson–Tropp), <span class="code-font">float64</span> re-orthogonalization (MGS2), Tikhonov L-curve filtering, nested AD / Richardson cross-checks, and finite horizontal holonomy loops.
         </p>
       </div>
     </section>
@@ -574,34 +577,36 @@
       {
         badge: "Proposition 1 · Riemannian Completeness",
         title: "Hopf–Rinow Existence of Minimizing Pullback Geodesics",
-        formula: "g̃_x(u, v) := g_x(u, v) + ε ⟨u, v⟩_2,   ε > 0",
-        body: "Because the raw pullback Fisher metric g_x = F* g_FR is positive semi-definite with rank ≤ min(Ld, D), its kernel has dimension at least (L − 1)d. Adding εI yields a complete Riemannian metric on ℝ^(Ld) whenever F ∈ C^∞(ℝ^(Ld), int(Δ^(V−1))): every curve satisfies L_g̃(γ) ≥ √ε L_eucl(γ), so Cauchy sequences converge and Hopf–Rinow guarantees a length- and energy-minimizing geodesic γ* between any two prompts x_i, x_j."
+        formula: "\\[ \\tilde{g}_x(u, v) \\;:=\\; g_x(u, v) + \\varepsilon \\, \\langle u, v \\rangle_2, \\qquad \\varepsilon > 0 \\]",
+        body: "Because the raw pullback Fisher metric \\(g_x = F^{*} g_{\\mathrm{FR}}\\) is positive semi-definite with \\(\\mathrm{rank} \\le \\min(Ld, D)\\), its kernel has dimension at least \\((L-1)d\\). Adding \\(\\varepsilon I\\) yields a complete Riemannian metric on \\(\\mathbb{R}^{Ld}\\) whenever \\(F \\in C^{\\infty}(\\mathbb{R}^{Ld}, \\mathrm{int}(\\Delta^{V-1}))\\): every curve satisfies \\(L_{\\tilde{g}}(\\gamma) \\ge \\sqrt{\\varepsilon}\\, L_{\\mathrm{eucl}}(\\gamma)\\), so Cauchy sequences converge and Hopf–Rinow guarantees a length- and energy-minimizing geodesic \\(\\gamma^{*}\\) between any two prompts \\(x_i, x_j\\)."
       },
       {
         badge: "Proposition 2 · Single-Pass JVP Computation",
         title: "Logit Variance Identity & Shift Invariance",
-        formula: "g_x(v, v) = ż^⊤ (diag(p) − p p^⊤) ż = Var_{Y ~ p(x)}(ż_Y)",
-        body: "Writing ż = dz_x(v) ∈ ℝ^V for the forward-mode Jacobian–vector product (JVP) of next-token logits along direction v, the pullback quadratic form equals the exact variance of ż under the model's output distribution p(x). It is invariant under constant logit shifts (ż ↦ ż + c1) and requires only a single JVP pass without materializing the V × V Fisher matrix."
+        formula: "\\[ g_x(v, v) \\;=\\; \\dot{z}^{\\top} \\bigl(\\mathrm{diag}(p) - p\\,p^{\\top}\\bigr) \\dot{z} \\;=\\; \\mathrm{Var}_{Y \\sim p(x)}\\bigl(\\dot{z}_Y\\bigr) \\]",
+        body: "Writing \\(\\dot{z} = dz_x(v) \\in \\mathbb{R}^{V}\\) for the forward-mode Jacobian–vector product (JVP) of next-token logits along direction \\(v\\), the pullback quadratic form equals the exact variance of \\(\\dot{z}\\) under the model's output distribution \\(p(x)\\). It is invariant under constant logit shifts (\\(\\dot{z} \\mapsto \\dot{z} + c\\mathbf{1}\\)) and requires only a single JVP pass without materializing the \\(V \\times V\\) Fisher matrix."
       },
       {
         badge: "Proposition 3 · Fundamental Guardrail",
         title: "1-Lipschitz Chain & Local Symmetric KL Calibration",
-        formula: "d_FR(p_i, p_j) ≤ d_g̃(x_i, x_j) ≤ d̂_g̃(x_i, x_j) ≤ d_path^RMS(x_i, x_j)",
-        body: "Because ||dF_γ(t) γ̇(t)||_FR = √g(γ̇, γ̇) ≤ √g̃(γ̇, γ̇), the map F : (ℝ^(Ld), g̃) → (Δ^(V−1), g_FR) is 1-Lipschitz. Consequently, any valid discrete geodesic upper bound d̂_g̃ must stay above the exact simplex distance d_FR(p_i, p_j) = 2 arccos(∑ √(p_{i,v} p_{j,v})). Locally, d_FR = √(2 D_KL^sym) + o(||p_j − p_i||). Any empirical violation d_geo < d_FR immediately flags a numerical quadrature failure."
+        formula: "\\[ d_{\\mathrm{FR}}(p_i, p_j) \\;\\le\\; d_{\\tilde{g}}(x_i, x_j) \\;\\le\\; \\hat{d}_{\\tilde{g}}(x_i, x_j) \\;\\le\\; d_{\\mathrm{path}}^{\\mathrm{RMS}}(x_i, x_j) \\]",
+        body: "Because \\(\\lVert dF_{\\gamma(t)}\\, \\dot{\\gamma}(t) \\rVert_{\\mathrm{FR}} = \\sqrt{g(\\dot{\\gamma}, \\dot{\\gamma})} \\le \\sqrt{\\tilde{g}(\\dot{\\gamma}, \\dot{\\gamma})}\\), the map \\(F : (\\mathbb{R}^{Ld}, \\tilde{g}) \\to (\\Delta^{V-1}, g_{\\mathrm{FR}})\\) is 1-Lipschitz. Consequently, any valid discrete geodesic upper bound \\(\\hat{d}_{\\tilde{g}}\\) must stay above the exact simplex distance \\(d_{\\mathrm{FR}}(p_i, p_j) = 2\\arccos\\Bigl(\\sum_v \\sqrt{p_{i,v}\\, p_{j,v}}\\Bigr)\\). Locally, \\(d_{\\mathrm{FR}} = \\sqrt{2\\, D_{\\mathrm{KL}}^{\\mathrm{sym}}} + o(\\lVert p_j - p_i \\rVert)\\). Any empirical violation \\(d_{\\mathrm{geo}} < d_{\\mathrm{FR}}\\) immediately flags a numerical quadrature failure."
       },
       {
         badge: "Proposition 4 · Variational Discretization",
         title: "Ritz–Galerkin Sinusoidal Basis & Non-Convexity",
-        formula: "γ_Θ(t) = x_i + t(x_j − x_i) + ∑_{r=1}^R θ_r sin(πrt),   N midpoint segments",
-        body: "Optimizing R = 3 sinusoidal modes fixes both endpoints exactly while evaluating energy at N equal midpoint segments. For fixed Θ, midpoint quadrature converges as O(N^(−2)), but min_Θ Ê_ε^(N)(Θ) is generally non-convex: if N is too coarse relative to local speed variations s(t), gradient descent can slip the N midpoints into valleys between narrow sensitivity ridges—producing quadrature tunneling."
+        formula: "\\[ \\gamma_{\\Theta}(t) \\;=\\; x_i + t\\,(x_j - x_i) + \\sum_{r=1}^{R} \\theta_r \\sin(\\pi r t), \\qquad N \\text{ midpoint segments} \\]",
+        body: "Optimizing \\(R = 3\\) sinusoidal modes fixes both endpoints exactly while evaluating energy at \\(N\\) equal midpoint segments. For fixed \\(\\Theta\\), midpoint quadrature converges as \\(\\mathcal{O}(N^{-2})\\), but \\(\\min_{\\Theta} \\hat{E}_{\\varepsilon}^{(N)}(\\Theta)\\) is generally non-convex: if \\(N\\) is too coarse relative to local speed variations \\(s(t)\\), gradient descent can slip the \\(N\\) midpoints into valleys between narrow sensitivity ridges—producing quadrature tunneling."
       },
       {
         badge: "Remark 1 · Architectural Regularity",
         title: "Global C^∞ Smoothness of GPT-2 and Qwen3-0.6B",
-        formula: "GPT-2: GELU + LayerNorm   |   Qwen3-0.6B: SwiGLU (SiLU) + RMSNorm + RoPE",
-        body: "Both evaluated architectures use strictly C^∞ activations and normalization layers rather than piecewise-linear ReLU. Thus F is globally smooth and all hypotheses of Propositions 1–4 hold rigorously—confirming that the Qwen3-0.6B tunneling phenomenon is caused by sharp, high-curvature smooth ridges rather than non-differentiability."
+        formula: "\\[ \\text{GPT-2: GELU + LayerNorm} \\qquad \\big| \\qquad \\text{Qwen3-0.6B: SwiGLU (SiLU) + RMSNorm + RoPE} \\]",
+        body: "Both evaluated architectures use strictly \\(C^{\\infty}\\) activations and normalization layers rather than piecewise-linear ReLU. Thus \\(F\\) is globally smooth and all hypotheses of Propositions 1–4 hold rigorously—confirming that the Qwen3-0.6B tunneling phenomenon is caused by sharp, high-curvature smooth ridges rather than non-differentiability."
       }
     ];
+
+    document.addEventListener("DOMContentLoaded", () => renderMath(document.body));
 
     const state = {
       propIdx: 0,
@@ -664,12 +669,25 @@
       document.body.removeChild(ta);
     }
 
+    function renderMath(root) {
+      if (window.renderMathInElement) {
+        renderMathInElement(root || document.body, {
+          delimiters: [
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+          throwOnError: false
+        });
+      }
+    }
+
     function renderTheory() {
       const p = PROPOSITIONS[state.propIdx];
       document.getElementById("theoryPanel").innerHTML = `
         <div class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3">${p.badge}</div>
         <h3 class="text-lg font-bold text-slate-900">${p.title}</h3>
-        <div class="mt-3 mb-4 p-3.5 rounded-xl bg-slate-900 text-indigo-200 code-font text-xs sm:text-sm overflow-x-auto">${p.formula}</div>
+        <div class="mt-3 mb-4 p-3.5 rounded-xl bg-slate-900 text-indigo-100 text-sm sm:text-base overflow-x-auto text-center">${p.formula}</div>
         <p class="text-sm text-slate-700 leading-relaxed">${p.body}</p>
       `;
       document.querySelectorAll(".prop-tab").forEach((btn) => {
@@ -677,6 +695,7 @@
         btn.classList.toggle("pill-active", active);
         btn.classList.toggle("pill-inactive", !active);
       });
+      renderMath(document.getElementById("theoryPanel"));
     }
 
     function getFilteredV3() {
