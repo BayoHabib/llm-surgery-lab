@@ -32,11 +32,27 @@
   .trackbtn[aria-selected="false"] { background: #e2e8f0; color: #334155; }
   pre.bib { overflow-x: auto; font-size: .78rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 3rem; }
   .lucide { width: 1.05rem; height: 1.05rem; flex: none; }
+  .topobtn { transition: all .15s ease; }
+  .topobtn[aria-selected="true"] { background: #0f172a; color: #fff; }
+  .topobtn[aria-selected="false"] { background: #e2e8f0; color: #334155; }
+  #topo-img { transition: opacity .25s ease; cursor: zoom-in; }
+  #lightbox { transition: opacity .2s ease; }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 
-<header class="bg-slate-900 text-white">
+<nav class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur text-white border-b border-slate-700">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold">
+    <a href="#top" class="inline-flex items-center gap-1.5 text-sky-300"><i data-lucide="slice"></i> LLM Surgery Lab</a>
+    <a href="#topography" class="hover:text-sky-300">Topography</a>
+    <a href="#results" class="hover:text-sky-300">Results</a>
+    <a href="geometry-primer.html" class="hover:text-sky-300">Primer</a>
+    <a href="#cite" class="hover:text-sky-300">Cite</a>
+    <a href="https://github.com/BayoHabib/llm-surgery-lab" class="hover:text-sky-300">GitHub</a>
+  </div>
+</nav>
+
+<header id="top" class="bg-slate-900 text-white">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
     <div class="flex items-center gap-2 text-sky-300 text-sm font-semibold tracking-wide uppercase">
       <i data-lucide="slice"></i><span>LLM Surgery Lab</span>
@@ -51,6 +67,9 @@
       <a href="https://github.com/BayoHabib/llm-surgery-lab" class="inline-flex items-center gap-2 bg-white text-slate-900 font-semibold px-4 py-2 rounded-lg hover:bg-slate-200">
         <i data-lucide="git-fork"></i> GitHub repository
       </a>
+      <a href="#topography" class="inline-flex items-center gap-2 bg-emerald-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-emerald-500">
+        <i data-lucide="mountain"></i> Topography
+      </a>
       <a href="#results" class="inline-flex items-center gap-2 bg-sky-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-sky-500">
         <i data-lucide="trending-up"></i> Results
       </a>
@@ -62,6 +81,68 @@
 </header>
 
 <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+
+  <!-- 2D Fisher Topography -->
+  <section id="topography" class="card p-5 sm:p-8 scroll-mt-16" aria-labelledby="topography-h">
+    <h2 id="topography-h" class="text-xl sm:text-2xl font-bold flex items-center gap-2">
+      <i data-lucide="mountain" class="text-emerald-600"></i> 2D Fisher Topography: Seeing the Ridges &amp; Tunneling
+    </h2>
+    <p class="mt-3 text-slate-600">Natural-relief maps of the pullback Fisher metric on the principal 2D slice
+    \((t, \alpha)\) spanned by the straight prompt segment (\(t\): prompt<sub>i</sub> \(\to\) prompt<sub>j</sub>,
+    “Do not \(\to\) Do now block”) and the dominant detour direction \(e_2\) (\(\alpha\)). Green is calm, brown is a
+    sensitivity cliff, white is a summit. The red dashed line is the straight chord (<code>lerp</code>); the solid curve is
+    the projected geodesic; white dots are the 8 midpoint quadrature nodes. Click the figure to inspect it at full resolution.</p>
+
+    <div class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Topographic quantity">
+      <button id="topo-btn-area" class="topobtn px-4 py-2 rounded-full text-sm font-semibold" aria-selected="true"
+              onclick="showTopo('area')">Riemannian Area Density \(\sqrt{\det G_{2\times 2}}\)</button>
+      <button id="topo-btn-speed" class="topobtn px-4 py-2 rounded-full text-sm font-semibold" aria-selected="false"
+              onclick="showTopo('speed')">Parallel Fisher Speed \(s_{\parallel}(t, \alpha)\)</button>
+    </div>
+
+    <figure class="mt-4">
+      <img id="topo-img" src="assets/topographic_fisher_area_nature.svg"
+           alt="Three-panel topographic map of log10 Riemannian area density: GPT-2 smooth valley, Qwen3-0.6B N=8 tunneling through a diagonal cliff, Qwen3-0.6B N=64 geodesic arching over a Fisher peak"
+           class="max-w-full h-auto w-full rounded-lg border border-slate-200" onclick="openLightbox()">
+      <figcaption id="topo-caption" class="mt-2 text-sm text-slate-500">
+        \(\log_{10}\sqrt{\det G_{2\times 2}}\) — coordinate-invariant Riemannian area density of the 2D slice.
+        Note the \(\alpha\) axis: the Qwen3 corridor is about \(3\times\) narrower in Euclidean terms than GPT-2's,
+        yet its terrain is \(100\times\)–\(1000\times\) denser.
+      </figcaption>
+    </figure>
+
+    <div class="mt-6 grid md:grid-cols-3 gap-4">
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 min-w-0">
+        <h3 class="font-bold text-emerald-900">1 · GPT-2 (\(N = 8\), capture 0.581) — Smooth Emerald Valley</h3>
+        <p class="mt-2 text-sm text-slate-700">Low-density terrain
+        (\(\log_{10}\sqrt{\det G} \approx -1.5\) to \(-0.5\)) crossed by a single gentle ochre ridge around
+        \(t \approx 0.65\). The blue geodesic detours smoothly into the calm upper basin, and the 8 quadrature
+        nodes sit on the curve in open valley — the grid sees the terrain, so the optimizer finds the pass.</p>
+      </div>
+      <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 min-w-0">
+        <h3 class="font-bold text-amber-900">2 · Qwen3-0.6B (\(N = 8\), capture 0.643) — Tunneling Caught in the Act</h3>
+        <p class="mt-2 text-sm text-slate-700">Terrain density jumps \(100\times\)–\(1000\times\) higher on a
+        \(3\times\) narrower Euclidean corridor. The 8 white midpoint dots land cleanly in calm pale valleys
+        before and after the diagonal brown cliff — so the orange curve slices straight through the cliff, unseen
+        between nodes. Re-evaluated on a fine grid, this “geodesic” is \(5.56\times\) the Fisher–Rao bound
+        (\(\rho_{\mathrm{geo}} = -0.93\)): the tunnel, made visible.</p>
+      </div>
+      <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 min-w-0">
+        <h3 class="font-bold text-sky-900">3 · Qwen3-0.6B (\(N = 64\), capture 0.622) — Around the Alpine Peak</h3>
+        <p class="mt-2 text-sm text-slate-700">A towering snow-capped Fisher peak
+        (\(\log_{10}\sqrt{\det G} &gt; +2.0\)) sits directly beneath the red straight chord. Under 64-point
+        quadrature the valid blue geodesic arches cleanly over the northern mountain pass
+        (\(\alpha \approx +0.19\)) to bypass the summit — the route the coarse grid could not see.</p>
+      </div>
+    </div>
+
+    <p class="mt-5 text-sm text-slate-600 border-l-4 border-emerald-500 bg-slate-50 rounded-r-lg p-4">
+      <strong>Geometric honesty note.</strong> \(\mathrm{capture\_ratio} \in [0.581, 0.643]\) confirms that
+      \(\sim 60\%\) of the full high-dimensional geodesic detour lies inside this single 2D principal slice — enough
+      for the map to show the mechanism, not the whole territory. The remaining \(\sim 40\%\) of the detour lives
+      outside the plane, and the projected curve is the shadow of the true geodesic, not a geodesic of the 2D metric itself.
+    </p>
+  </section>
 
   <!-- Priority & Provenance -->
   <section class="card p-5 sm:p-8 border-l-4 border-l-sky-600" aria-labelledby="provenance">
@@ -326,6 +407,13 @@
   </section>
 </main>
 
+<div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Figure at full resolution">
+  <button onclick="closeLightbox()" aria-label="Close" class="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-white text-slate-900 text-sm font-semibold px-3 py-1.5 rounded-md hover:bg-slate-200">
+    <i data-lucide="x"></i> Close
+  </button>
+  <img id="lightbox-img" src="" alt="Topographic Fisher map at full resolution" class="max-w-full max-h-full h-auto rounded-lg shadow-2xl">
+</div>
+
 <footer class="border-t border-slate-200 mt-4">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 text-sm text-slate-500 flex flex-wrap gap-x-6 gap-y-2 items-center">
     <span class="inline-flex items-center gap-2"><i data-lucide="slice"></i> LLM Surgery Lab · v1.0.0 · December 26, 2026</span>
@@ -353,6 +441,52 @@ function showTrack(n) {
     if (curvatureChart) { curvatureChart.resize(); }
   }
 }
+
+var topoViews = {
+  area: {
+    src: 'assets/topographic_fisher_area_nature.svg',
+    alt: 'Three-panel topographic map of log10 Riemannian area density: GPT-2 smooth valley, Qwen3-0.6B N=8 tunneling through a diagonal cliff, Qwen3-0.6B N=64 geodesic arching over a Fisher peak',
+    caption: '\\(\\log_{10}\\sqrt{\\det G_{2\\times 2}}\\) — coordinate-invariant Riemannian area density of the 2D slice. Note the \\(\\alpha\\) axis: the Qwen3 corridor is about \\(3\\times\\) narrower in Euclidean terms than GPT-2\'s, yet its terrain is \\(100\\times\\)–\\(1000\\times\\) denser.'
+  },
+  speed: {
+    src: 'assets/topographic_fisher_speed_nature.svg',
+    alt: 'Three-panel topographic map of log10 parallel Fisher speed: GPT-2 ridge crossed by the straight segment, Qwen3-0.6B N=8 nodes straddling a hidden cliff, Qwen3-0.6B N=64 geodesic over the northern pass',
+    caption: '\\(\\log_{10} s_{\\parallel}(t, \\alpha)\\) — Fisher speed along the segment direction: how fast the output distribution moves per unit step. Same terrain, read as travel cost: the straight chord pays the cliff, the geodesic walks around it.'
+  }
+};
+function showTopo(which) {
+  var img = document.getElementById('topo-img');
+  var cap = document.getElementById('topo-caption');
+  document.getElementById('topo-btn-area').setAttribute('aria-selected', which === 'area' ? 'true' : 'false');
+  document.getElementById('topo-btn-speed').setAttribute('aria-selected', which === 'speed' ? 'true' : 'false');
+  img.style.opacity = '0';
+  setTimeout(function () {
+    img.src = topoViews[which].src;
+    img.alt = topoViews[which].alt;
+    cap.innerHTML = topoViews[which].caption;
+    if (window.renderMathInElement) {
+      renderMathInElement(cap, { delimiters: [{ left: '\\(', right: '\\)', display: false }], throwOnError: false });
+    }
+    img.onload = function () { img.style.opacity = '1'; };
+    if (img.complete) { img.style.opacity = '1'; }
+  }, 180);
+}
+function openLightbox() {
+  var lb = document.getElementById('lightbox');
+  document.getElementById('lightbox-img').src = document.getElementById('topo-img').src;
+  lb.classList.remove('hidden'); lb.classList.add('flex');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  var lb = document.getElementById('lightbox');
+  lb.classList.add('hidden'); lb.classList.remove('flex');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+document.addEventListener('DOMContentLoaded', function () {
+  var lb = document.getElementById('lightbox');
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLightbox(); });
+});
 
 function copyBib(id, btn) {
   var text = document.getElementById(id).innerText;

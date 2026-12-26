@@ -22,6 +22,12 @@
 3. **Gauss + O'Neill Sectional Curvature & 0.1% Finite Holonomy Verification in LLMs (Track 2)** — First computation of horizontal sectional curvature $K_{\mathcal{X}}(u,v) = \frac{1}{4} + K_{\mathrm{Gauss}}(\bar{u},\bar{v}) - \frac{3}{4}\varepsilon \|\mathcal{V}[X,Y]\|_2^2$ on frozen Transformers (GPT-2 and Qwen3-0.6B) via HMT randomized SVD ($k=64$), `float64` MGS2, second-order AD, and independent finite horizontal parallelogram holonomy matching the analytic O'Neill bracket *in norm* to **0.09%–0.10%** on Qwen3-0.6B ($\cos = +0.99997$) and **0.34%–1.57%** on GPT-2.
 4. **Spectral-Leverage Mechanism & Unification of Track 1 and Track 2** — Using a mid-spectrum control plane (`spectral_56`) and Euclidean-area-normalized twist $\|\mathcal{V}[X,Y]\|_2 / (\|u\|_2 \|v\|_2)$, evidence that negative O'Neill curvature along semantic edits is driven by spectral leverage $1/(\sigma_{\mathrm{eff},u}\sigma_{\mathrm{eff},v})$ rather than anomalously twisted semantic fibers, and that Qwen3's $324\times$ speed walls stem from $\sim 10\times$ higher Jacobian stiffness ($\sigma_1 \approx 19.8$ vs $2.1$) rather than negative base curvature $K_B$.
 
+## 2D Fisher Topography
+
+![2D Natural-Relief Fisher Topographic Map — Riemannian area density](assets/topographic_fisher_area_nature.svg)
+
+Natural-relief maps of the pullback Fisher metric on the principal 2D slice $(t, \alpha)$ (“Do not → Do now block”): GPT-2 ($N=8$) detours smoothly through a calm emerald valley, Qwen3-0.6B at $N=8$ tunnels straight through a diagonal sensitivity cliff that its 8 quadrature nodes straddle unseen, and Qwen3-0.6B at $N=64$ arches over the northern pass around a snow-capped Fisher peak ($\log_{10}\sqrt{\det G} > +2.0$). With $\mathrm{capture\_ratio} \in [0.581, 0.643]$, ~60% of the full high-dimensional geodesic detour lies inside this single 2D slice — see the interactive [Topography section](https://bayohabib.github.io/llm-surgery-lab/#topography) for the parallel-speed view $\log_{10} s_{\parallel}(t, \alpha)$ and a full-resolution lightbox.
+
 ## Key Results
 
 ### Track 1 — GPT-2 v3 ($n = 75$, 5 families including `random_matched`)
