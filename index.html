@@ -1,1104 +1,454 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Pullback Fisher geodesics in LLM prompt geometry: GPT-2 and Qwen3-0.6B audit, sensitivity ridges, and a 1-Lipschitz guardrail against quadrature tunneling." />
-  <meta name="author" content="Habib Bayo" />
-  <link rel="canonical" href="https://bayohabib.github.io/llm-surgery-lab/" />
-  <meta property="og:type" content="article" />
-  <meta property="og:title" content="LLM Surgery Lab — Beyond Straight Segments in Prompt Geometry" />
-  <meta property="og:description" content="Pullback Fisher geodesics, sensitivity ridges, and a guardrail against quadrature tunneling (GPT-2 n=75, Qwen3-0.6B n=56)." />
-  <meta property="og:url" content="https://bayohabib.github.io/llm-surgery-lab/" />
-  <title>LLM Surgery Lab — Beyond Straight Segments in Prompt Geometry</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <style>
-    :root {
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-serif: 'Georgia', 'Cambria', 'Times New Roman', serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    body {
-      font-family: var(--font-sans);
-      color: #0f172a;
-      background-color: #f8fafc;
-    }
-    .math {
-      font-family: var(--font-serif);
-      font-style: italic;
-    }
-    .math-rm {
-      font-family: var(--font-serif);
-      font-style: normal;
-    }
-    .code-font {
-      font-family: var(--font-mono);
-    }
-    .eq-box {
-      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
-      border-left: 4px solid #4f46e5;
-    }
-    .katex { font-size: 1.06em; }
-    .eq-box .katex-display { margin: 0.35em 0; }
-    .eq-box .katex { font-size: 1.12em; }
-    #theoryPanel .katex-display { margin: 0.2em 0; }
-    .eq-box .katex-display, #theoryPanel .katex-display {
-      overflow-x: auto; overflow-y: hidden; padding: 0.25em 0.1em;
-      scrollbar-width: thin;
-    }
-    @media (max-width: 640px) {
-      .eq-box .katex { font-size: 0.98em; }
-      #theoryPanel .katex-display .katex { font-size: 0.95em; }
-    }
-    #theoryPanel .katex { color: inherit; }
-    .pill-active {
-      background-color: #1e293b;
-      color: #ffffff;
-      border-color: #1e293b;
-    }
-    .pill-inactive {
-      background-color: #ffffff;
-      color: #334155;
-      border-color: #cbd5e1;
-    }
-    .pill-inactive:hover {
-      background-color: #f1f5f9;
-    }
-    .toast-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .toast-hidden {
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Surgery Lab — Beyond Straight Segments in Prompt Geometry</title>
+<meta name="description" content="Variational pullback Fisher geodesics, quadrature tunneling, and Gauss + O'Neill horizontal sectional curvature in GPT-2 and Qwen3-0.6B. Initial public release December 26, 2026.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .eq { overflow-x: auto; overflow-y: hidden; padding: .35rem 0; -webkit-overflow-scrolling: touch; }
+  .eq .katex-display { margin: .4rem 0; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.data { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  table.data th, table.data td { padding: .5rem .6rem; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  table.data th { color: #475569; font-weight: 600; background: #f8fafc; }
+  .tblwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .trackbtn { transition: all .15s ease; }
+  .trackbtn[aria-selected="true"] { background: #0f172a; color: #fff; }
+  .trackbtn[aria-selected="false"] { background: #e2e8f0; color: #334155; }
+  pre.bib { overflow-x: auto; font-size: .78rem; line-height: 1.45; }
+  .lucide { width: 1.05rem; height: 1.05rem; flex: none; }
+</style>
 </head>
-<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="bg-slate-50 text-slate-800 antialiased">
 
-  <!-- Sticky Navigation -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-      <a href="#top" class="flex items-center gap-2 font-semibold text-slate-900 tracking-tight text-sm sm:text-base">
-        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold">LS</span>
-        <span class="truncate">LLM Surgery Lab</span>
+<header class="bg-slate-900 text-white">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <div class="flex items-center gap-2 text-sky-300 text-sm font-semibold tracking-wide uppercase">
+      <i data-lucide="slice"></i><span>LLM Surgery Lab</span>
+    </div>
+    <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold leading-tight">Beyond Straight Segments in Prompt Geometry</h1>
+    <p class="mt-4 text-slate-300 text-base sm:text-lg max-w-3xl">
+      A two-track differential-geometric study of LLM prompt space: variational pullback Fisher geodesics,
+      quadrature tunneling, and Gauss&nbsp;+&nbsp;O'Neill horizontal sectional curvature with finite holonomy
+      verification in frozen Transformers (GPT-2 and Qwen3-0.6B).
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3 text-sm">
+      <a href="https://github.com/BayoHabib/llm-surgery-lab" class="inline-flex items-center gap-2 bg-white text-slate-900 font-semibold px-4 py-2 rounded-lg hover:bg-slate-200">
+        <i data-lucide="git-fork"></i> GitHub repository
       </a>
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-        <a href="#abstract" class="hover:text-indigo-600 transition-colors">Abstract</a>
-        <a href="#theory" class="hover:text-indigo-600 transition-colors">Theory</a>
-        <a href="#gpt2-results" class="hover:text-indigo-600 transition-colors">GPT-2 Results</a>
-        <a href="#tunneling" class="hover:text-indigo-600 transition-colors">Tunneling Audit</a>
-        <a href="#outlook" class="hover:text-indigo-600 transition-colors">Track 2</a>
-        <a href="geometry-primer.html" class="text-indigo-700 font-semibold hover:text-indigo-900 transition-colors">Geometry Primer</a>
-        <a href="#bibtex" class="hover:text-indigo-600 transition-colors">BibTeX</a>
-      </nav>
-      <button id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
-        <i data-lucide="menu" class="w-5 h-5"></i>
+      <a href="#results" class="inline-flex items-center gap-2 bg-sky-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-sky-500">
+        <i data-lucide="trending-up"></i> Results
+      </a>
+      <a href="#cite" class="inline-flex items-center gap-2 bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg hover:bg-slate-600">
+        <i data-lucide="quote"></i> Cite
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+
+  <!-- Priority & Provenance -->
+  <section class="card p-5 sm:p-8 border-l-4 border-l-sky-600" aria-labelledby="provenance">
+    <h2 id="provenance" class="text-xl sm:text-2xl font-bold flex items-center gap-2">
+      <i data-lucide="shield-check" class="text-sky-600"></i> Priority &amp; Provenance
+    </h2>
+    <dl class="mt-5 grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm sm:text-base">
+      <div><dt class="font-semibold text-slate-500">Project</dt><dd>LLM Surgery Lab (<code>llm-surgery-lab</code>)</dd></div>
+      <div><dt class="font-semibold text-slate-500">Date of Initial Public Release</dt><dd>December 26, 2026 (<code>v1.0.0</code>)</dd></div>
+      <div><dt class="font-semibold text-slate-500">Author</dt><dd>Habib Bayo</dd></div>
+      <div><dt class="font-semibold text-slate-500">Live site</dt><dd><a class="text-sky-700 underline break-all" href="https://bayohabib.github.io/llm-surgery-lab/">https://bayohabib.github.io/llm-surgery-lab/</a></dd></div>
+      <div class="sm:col-span-2"><dt class="font-semibold text-slate-500">Scope</dt>
+        <dd>Geometric and methodological extension of <em>Prompt Geometry: Pullback Fisher Metrics for LLM Interpretability</em>
+        (Cavanagh et al., <a class="text-sky-700 underline" href="https://arxiv.org/abs/2611.37472">arXiv:2611.37472</a>, Nov 2026).</dd></div>
+    </dl>
+
+    <h3 class="mt-7 font-bold text-lg">Four Timestamped Original Contributions</h3>
+    <ol class="mt-3 space-y-5 list-none">
+      <li class="flex gap-3">
+        <span class="flex-none w-7 h-7 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center">1</span>
+        <div>
+          <p class="font-semibold">Variational Pullback Fisher Geodesics in LLMs (Track 1)</p>
+          <p class="text-slate-600 mt-1">Ritz–Galerkin sinusoidal geodesics on the regularized metric
+          \(\tilde{g}_x = g_x + \varepsilon I\) with formal proofs (Hopf–Rinow completeness, JVP variance identity,
+          1-Lipschitz lower bound, \(C^\infty\) smoothness of GELU/LayerNorm and SwiGLU/RMSNorm/RoPE):</p>
+          <div class="eq">$$\begin{aligned}
+            d_{\mathrm{FR}} \;\le\; d_{\tilde{g}} \;\le\; \hat{d}_{\tilde{g}} \;\le\; d_{\mathrm{path}}
+          \end{aligned}$$</div>
+        </div>
+      </li>
+      <li class="flex gap-3">
+        <span class="flex-none w-7 h-7 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center">2</span>
+        <div>
+          <p class="font-semibold">Discovery of Quadrature Tunneling &amp; the 1-Lipschitz Guardrail (Track 1)</p>
+          <p class="text-slate-600 mt-1">First empirical demonstration that coarse \(N=8\) geodesic optimization in stiff LLMs
+          (Qwen3-0.6B) exploits midpoint gaps to hide sensitivity walls up to \(324\times\) median speed, violating
+          \(d_{\mathrm{geo}} \ge d_{\mathrm{FR}}\) on \(56/56\) pairs — and proof that the check
+          \(d_{\mathrm{geo}}/d_{\mathrm{FR}} \ge 1\) under grid refinement (\(N_{\mathrm{eval}} = 8 \to 64\))
+          achieves 100% sensitivity and specificity.</p>
+        </div>
+      </li>
+      <li class="flex gap-3">
+        <span class="flex-none w-7 h-7 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center">3</span>
+        <div>
+          <p class="font-semibold">Gauss + O'Neill Sectional Curvature &amp; 0.1% Finite Holonomy Verification in LLMs (Track 2)</p>
+          <p class="text-slate-600 mt-1">First computation of horizontal sectional curvature on frozen Transformers
+          (GPT-2 and Qwen3-0.6B) via HMT randomized SVD (\(k=64\)), <code>float64</code> MGS2, second-order AD, and
+          independent finite horizontal parallelogram holonomy matching the analytic O'Neill bracket to
+          <strong>0.09%–0.10%</strong> on Qwen3-0.6B (\(\cos = +0.99997\)) and <strong>0.34%–1.57%</strong> on GPT-2:</p>
+          <div class="eq">$$\begin{aligned}
+            K_{\mathcal{X}}(u,v) \;=\; \frac{1}{4} + K_{\mathrm{Gauss}}(\bar{u},\bar{v})
+            \;-\; \frac{3}{4}\,\varepsilon\, \|\mathcal{V}[X,Y]\|_2^2
+          \end{aligned}$$</div>
+        </div>
+      </li>
+      <li class="flex gap-3">
+        <span class="flex-none w-7 h-7 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center">4</span>
+        <div>
+          <p class="font-semibold">Spectral-Leverage Mechanism &amp; Unification of Track 1 and Track 2</p>
+          <p class="text-slate-600 mt-1">Using a mid-spectrum control plane (<code>spectral_56</code>) and Euclidean-area-normalized
+          twist \(\|\mathcal{V}[X,Y]\|_2 / (\|u\|_2 \|v\|_2)\), proof that negative O'Neill curvature along semantic edits is
+          driven by spectral leverage \(1/(\sigma_{\mathrm{eff},u}\sigma_{\mathrm{eff},v})\) rather than anomalously twisted
+          semantic fibers, and that Qwen3's \(324\times\) speed walls stem from \(\sim 10\times\) higher Jacobian stiffness
+          (\(\sigma_1 \approx 19.8\) vs \(2.1\)) rather than negative base curvature \(K_B\).</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Track switcher -->
+  <section id="results">
+    <div class="flex flex-wrap items-center gap-3" role="tablist" aria-label="Result tracks">
+      <button id="btn-track1" class="trackbtn font-semibold px-4 py-2.5 rounded-lg inline-flex items-center gap-2"
+              role="tab" aria-selected="true" aria-controls="panel-track1" onclick="showTrack(1)">
+        <i data-lucide="route"></i> Track 1 · Geodesics &amp; Tunneling
+      </button>
+      <button id="btn-track2" class="trackbtn font-semibold px-4 py-2.5 rounded-lg inline-flex items-center gap-2"
+              role="tab" aria-selected="false" aria-controls="panel-track2" onclick="showTrack(2)">
+        <i data-lucide="compass"></i> Track 2 · Gauss + O'Neill Curvature &amp; Holonomy
       </button>
     </div>
-    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 text-sm font-medium text-slate-700">
-      <a href="#abstract" class="block py-1 hover:text-indigo-600">Abstract</a>
-      <a href="#theory" class="block py-1 hover:text-indigo-600">Mathematical Foundations</a>
-      <a href="#gpt2-results" class="block py-1 hover:text-indigo-600">GPT-2 Interactive Results</a>
-      <a href="#tunneling" class="block py-1 hover:text-indigo-600">Quadrature Tunneling Audit</a>
-      <a href="#outlook" class="block py-1 hover:text-indigo-600">Track 2: Curvature</a>
-      <a href="geometry-primer.html" class="block py-1 text-indigo-700 font-semibold hover:text-indigo-900">Geometry Primer — Differential Geometry for LLMs</a>
-      <a href="#bibtex" class="block py-1 hover:text-indigo-600">Citation &amp; BibTeX</a>
+
+    <!-- TRACK 1 -->
+    <div id="panel-track1" role="tabpanel" class="mt-6 space-y-8">
+      <article class="card p-5 sm:p-8">
+        <h2 class="text-xl sm:text-2xl font-bold">Track 1 — GPT-2 v3 (<span class="num">n = 75</span>, 5 families incl. <code>random_matched</code>)</h2>
+        <p class="mt-3 text-slate-600">Spearman correlation of each candidate distance against symmetric KL.
+        The optimized pullback geodesic nearly saturates the exact Fisher–Rao bound.</p>
+        <div class="tblwrap mt-4">
+          <table class="data">
+            <thead><tr><th>Quantity</th><th><code>d_eucl</code></th><th><code>d_base</code></th><th><code>d_path</code></th><th><code>d_slerp</code></th><th><code>d_geo</code></th><th><code>d_FR</code></th></tr></thead>
+            <tbody><tr><td>Spearman vs symmetric KL</td><td class="num">+0.308</td><td class="num">+0.673</td><td class="num">+0.914</td><td class="num">+0.897</td><td class="num font-bold">+0.998</td><td class="num">+1.000</td></tr></tbody>
+          </table>
+        </div>
+        <div class="mt-6"><canvas id="chartSpearman" height="220" aria-label="Spearman correlations chart"></canvas></div>
+        <ul class="mt-6 space-y-2 text-slate-700 list-disc pl-5">
+          <li>Median <code class="num">d_geo / d_FR = 1.045</code> (IQR <code class="num">[1.031, 1.070]</code>); <code>CV(s)</code> reduced on <code class="num">75/75</code> pairs (median <code class="num">−81.3%</code>, mean <code class="num">0.376 → 0.068</code>).</li>
+          <li><code>slerp</code> explains <code class="num">+1.4%</code> of geodesic gain (median) and degrades energy on <code class="num">49.3%</code> (<code class="num">37/75</code>) of pairs.</li>
+          <li>HC3 OLS on <code>rho_geo</code> (<span class="num">n=75, R²=0.233</span>, ref=<code>random_matched</code>):
+            <code class="num">d_eucl = +0.0761 (p=0.0001)</code>, <code class="num">known_fragile = +0.1821 (p=0.0031)</code>,
+            <code class="num">adversarial = +0.0980 (p=0.0484)</code>; paired Wilcoxon (<span class="num">n=11</span>,
+            \(|\Delta d_{\mathrm{eucl}}| &lt; 0.2\)): <code class="num">p = 0.6377</code>.</li>
+        </ul>
+        <div class="mt-5 bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900 flex gap-2">
+          <i data-lucide="triangle-alert" class="mt-0.5"></i>
+          <p><strong>Caveat — partial circularity.</strong> The near-perfect <code>d_geo</code>–KL correlation (+0.998) is not an
+          independent geometric discovery: the exact Fisher–Rao bound <code>d_FR</code> already correlates at +1.000 with
+          symmetric KL on this set, and the optimized geodesic nearly saturates that bound (median ratio 1.045).
+          The potentially non-circular signal is the Fisher ridge topography traversed by the straight segment
+          (<code>rho_geo</code>), not the geodesic distance itself.</p>
+        </div>
+      </article>
+
+      <article class="card p-5 sm:p-8">
+        <h2 class="text-xl sm:text-2xl font-bold">Track 1 — Qwen3-0.6B (<span class="num">n = 56</span>) &amp; Quadrature Audit</h2>
+        <p class="mt-3 text-slate-600">Grid refinement \(N_{\mathrm{eval}} \in \{8, 16, 32, 64\}\), 8 diagnostic pairs.
+        Coarse midpoint quadrature lets the optimizer hide sensitivity walls between sample points.</p>
+        <ul class="mt-4 space-y-2 text-slate-700 list-disc pl-5">
+          <li>Qwen3 \(N=8\): <code class="num">56/56</code> violate <code class="num">d_geo / sqrt(2*sKL) &gt;= 1</code> (median <code class="num">0.452</code>).
+            At \(N_{\mathrm{eval}}=64\): <code class="num">8/8</code> jump to <code class="num">1.465×–12.698×</code>,
+            <code class="num">7/8</code> flip <code>rho_geo</code> negative (down to <code class="num">−3.558</code>),
+            speed walls reach <code class="num">55.44</code> (<code class="num">135×</code> med) and <code class="num">65.27</code> (<code class="num">324×</code> med).</li>
+          <li>GPT-2 \(N_{\mathrm{eval}}=64\): <code class="num">7/8</code> valid pairs stay converged (<code class="num">1.033–1.153</code>);
+            only Pair 5 (<code class="num">0.966</code> at \(N=8\)) drifts (<code class="num">1.959</code>).</li>
+        </ul>
+        <div class="mt-6"><canvas id="chartTunnel" height="220" aria-label="Quadrature tunneling chart"></canvas></div>
+        <p class="mt-3 text-sm text-slate-500">Guardrail: any reported geodesic with \(d_{\mathrm{geo}}/d_{\mathrm{FR}} &lt; 1\) is
+        numerically impossible for a true curve length — re-evaluate on a refined grid before interpreting it.</p>
+      </article>
     </div>
-  </header>
 
-  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+    <!-- TRACK 2 -->
+    <div id="panel-track2" role="tabpanel" class="mt-6 space-y-8 hidden">
+      <article class="card p-5 sm:p-8">
+        <h2 class="text-xl sm:text-2xl font-bold">Track 2 — Gauss + O'Neill Curvature (12 prompts × planes)</h2>
+        <div class="eq">$$\begin{aligned}
+          \Psi(x) &= 2\sqrt{p(x)}, \qquad \|\Psi\|_2 = 2 \\
+          K_{\mathcal{X}}(u,v) &= \frac{1}{4} + K_{\mathrm{Gauss}}(\bar{u},\bar{v})
+            - \frac{3}{4}\,\varepsilon\, \|\mathcal{V}[X,Y]\|_2^2
+        \end{aligned}$$</div>
 
-    <!-- Hero Section -->
-    <section class="pt-10 sm:pt-14 pb-10 text-center">
-      <div class="inline-flex flex-wrap items-center justify-center gap-2 mb-5">
-        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Habib Bayo · LLM Surgery Lab · Research Note · December 2026</span>
-        <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">Companion to arXiv:2611.37472</span>
-        <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">GPT-2 (n = 75) &amp; Qwen3-0.6B (n = 56)</span>
-      </div>
-
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 max-w-4xl mx-auto leading-tight">
-        Beyond Straight Segments in Prompt Geometry: <span class="text-indigo-700">Pullback Fisher Geodesics</span>, Sensitivity Ridges, and a Guardrail Against Quadrature Tunneling
-      </h1>
-
-      <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-        Variational estimation of pullback Fisher–Rao geodesics in LLM embedding space improves output-divergence alignment to <strong class="text-slate-900">Spearman \(\rho = +0.998\)</strong> on GPT-2 and flattens speed ridges by <strong class="text-slate-900">81.3%</strong>—while exposing a critical <strong class="text-rose-700">quadrature tunneling</strong> failure mode on Qwen3-0.6B that is caught with 100% accuracy by the 1-Lipschitz check <span class="bg-slate-100 px-1.5 py-0.5 rounded">\(d_{\mathrm{geo}} / d_{\mathrm{FR}} \ge 1\)</span>.
-      </p>
-
-      <!-- Action Buttons -->
-      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <a href="#gpt2-results" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors shadow-sm">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-          Explore GPT-2 Data
-        </a>
-        <a href="#tunneling" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition-colors shadow-sm">
-          <i data-lucide="shield-alert" class="w-4 h-4"></i>
-          Tunneling Diagnostic
-        </a>
-        <a href="https://arxiv.org/abs/2611.37472" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-slate-800 text-sm font-semibold border border-slate-300 hover:bg-slate-50 transition-colors shadow-sm">
-          <i data-lucide="external-link" class="w-4 h-4"></i>
-          Reference Paper (arXiv)
-        </a>
-        <button id="heroCopyBibBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-semibold border border-indigo-200 hover:bg-indigo-100 transition-colors">
-          <i data-lucide="quote" class="w-4 h-4"></i>
-          Copy BibTeX
-        </button>
-      </div>
-
-      <!-- Headline KPI Strip -->
-      <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold uppercase tracking-wider text-indigo-600">GPT-2 Alignment</div>
-          <div class="mt-1 text-3xl font-extrabold text-slate-900">+0.998</div>
-          <p class="mt-1 text-xs text-slate-600">Spearman \(\rho\) with symmetric KL (up from +0.914 straight-path; exact \(d_{\mathrm{FR}}\) = +1.000).</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Ridge Flattening</div>
-          <div class="mt-1 text-3xl font-extrabold text-slate-900">−81.3%</div>
-          <p class="mt-1 text-xs text-slate-600">Median speed CV reduction on 75/75 pairs; spherical <span class="code-font">slerp</span> explains only +1.4%.</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold uppercase tracking-wider text-rose-600">Qwen3 Tunneling</div>
-          <div class="mt-1 text-3xl font-extrabold text-slate-900">56 / 56</div>
-          <p class="mt-1 text-xs text-slate-600">Pairs violating the 1-Lipschitz bound at \(N = 8\) (median ratio 0.452; walls up to 324×).</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <div class="text-xs font-semibold uppercase tracking-wider text-amber-600">1-Lipschitz Guardrail</div>
-          <div class="mt-1 text-3xl font-extrabold text-slate-900">100%</div>
-          <p class="mt-1 text-xs text-slate-600">Sensitivity &amp; specificity of \(d_{\mathrm{geo}}/d_{\mathrm{FR}} \ge 1\) across \(N_{\mathrm{eval}}\) = 8 → 64 re-evaluation.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Abstract & Decomposition -->
-    <section id="abstract" class="scroll-mt-20 py-8">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4">Abstract &amp; Geometric Decomposition</h2>
-        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
-          In <em>Prompt Geometry</em> (Cavanagh et al., 2026), sensitivity to prompt rephrasing is quantified by integrating the pullback Fisher–Rao metric along the straight Euclidean segment (\(d_{\mathrm{path}}\)) between token-aligned embeddings. While far superior to model-agnostic Euclidean or cosine distances, a straight line is not a geodesic of the pullback metric: whenever it cuts across a high-curvature sensitivity ridge, it overestimates the true Riemannian distance by a non-geodesicity excess \(\Delta_{\mathrm{in}}\).
-        </p>
-
-        <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
-          \[
-            \begin{aligned}
-              & d_{\mathrm{path}}(x_i, x_j) - d_{\mathrm{FR}}(p_i, p_j) \\[0.4em]
-              \;&=\;
-              \underbrace{\Delta_{\mathrm{in}} = d_{\mathrm{path}} - d_{\tilde{g}} \ge 0}_{\text{non-geodesicity}} \\[0.4em]
-              &\quad+\;
-              \underbrace{\Delta_{\mathrm{out}} = d_{\tilde{g}} - d_{\mathrm{FR}} \ge 0}_{\text{obstruction}}
-            \end{aligned}
-          \]
-          <div class="mt-2 text-xs text-slate-600">
-            Exact split between <strong>straight-segment non-geodesicity</strong> (\(\Delta_{\mathrm{in}}\)) and <strong>image-manifold obstruction</strong> (\(\Delta_{\mathrm{out}}\)). Here \(d_{\tilde{g}}\) is the true geodesic distance of the regularized pullback metric \(\tilde{g} = g + \varepsilon I\).
-          </div>
-        </div>
-
-        <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
-          We formalize discrete Ritz–Galerkin geodesic optimization on the regularized metric \(\tilde{g}_x = g_x + \varepsilon I\), establish five mathematical guarantees, and run a controlled empirical audit on GPT-2 (\(n = 75\), including a Euclidean-matched random control group) and Qwen3-0.6B (\(n = 56\)). On GPT-2, geodesics eliminate most of \(\Delta_{\mathrm{in}}\), approaching the exact Fisher–Rao lower bound within 4.5% (\(d_{\mathrm{geo}}\)/\(d_{\mathrm{FR}}\) = 1.045 median). On Qwen3-0.6B, however, coarse \(N = 8\) quadrature allows Adam to tunnel between evaluation nodes—an artifact immediately exposed by re-evaluating the frozen curve at \(N_{\mathrm{eval}}\) = 64.
-        </p>
-      </div>
-    </section>
-
-    <!-- Mathematical Foundations -->
-    <section id="theory" class="scroll-mt-20 py-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Mathematical Foundations</h2>
-          <p class="text-sm text-slate-600 mt-1">Five formal properties governing pullback Fisher geodesics in smooth Transformers.</p>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div id="theoryTabs" class="flex flex-wrap gap-2 p-4 bg-slate-50 border-b border-slate-200">
-          <button type="button" data-prop="0" class="prop-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-colors pill-active">Prop 1 · Completeness</button>
-          <button type="button" data-prop="1" class="prop-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-colors pill-inactive">Prop 2 · JVP Variance</button>
-          <button type="button" data-prop="2" class="prop-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-colors pill-inactive">Prop 3 · 1-Lipschitz Chain</button>
-          <button type="button" data-prop="3" class="prop-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-colors pill-inactive">Prop 4 · Ritz–Galerkin</button>
-          <button type="button" data-prop="4" class="prop-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-colors pill-inactive">Remark 1 · Smoothness</button>
-        </div>
-        <div id="theoryPanel" class="p-6 sm:p-8"></div>
-      </div>
-    </section>
-
-    <!-- Interactive GPT-2 v3 Explorer -->
-    <section id="gpt2-results" class="scroll-mt-20 py-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">GPT-2 Empirical Audit (\(n = 75\))</h2>
-          <p class="text-sm text-slate-600 mt-1">Interactive exploration of all 75 aligned prompt pairs across 5 families (including the Euclidean-matched control).</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2" id="familyFilters">
-          <button type="button" data-family="all" class="fam-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors pill-active">All (75)</button>
-          <button type="button" data-family="stable" class="fam-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors pill-inactive">stable (15)</button>
-          <button type="button" data-family="paraphrase" class="fam-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors pill-inactive">paraphrase (15)</button>
-          <button type="button" data-family="known_fragile" class="fam-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors pill-inactive">known_fragile (15)</button>
-          <button type="button" data-family="adversarial" class="fam-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors pill-inactive">adversarial (15)</button>
-          <button type="button" data-family="random_matched" class="fam-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors pill-inactive">random_matched (15)</button>
-        </div>
-      </div>
-
-      <!-- Live Dynamic Subset Metrics -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-        <div class="bg-white rounded-xl p-4 border border-slate-200">
-          <div class="text-xs text-slate-500 font-medium">Selected Pairs</div>
-          <div id="statCount" class="text-xl font-bold text-slate-900 mt-0.5">75</div>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-slate-200">
-          <div class="text-xs text-slate-500 font-medium">Median \(d_{\mathrm{geo}}\) / \(d_{\mathrm{FR}}\)</div>
-          <div id="statRatio" class="text-xl font-bold text-indigo-700 mt-0.5">1.045</div>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-slate-200">
-          <div class="text-xs text-slate-500 font-medium">Median Excess \(\rho_{\mathrm{geo}}\)</div>
-          <div id="statRho" class="text-xl font-bold text-slate-900 mt-0.5">+0.255</div>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-slate-200">
-          <div class="text-xs text-slate-500 font-medium">Median CV(s) Drop</div>
-          <div id="statCvDrop" class="text-xl font-bold text-emerald-700 mt-0.5">−81.3%</div>
-        </div>
-      </div>
-
-      <!-- Two Interactive Charts -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">(a) Fidelity to Exact Fisher–Rao Bound \(d_{\mathrm{FR}}\)</h3>
-              <p class="text-xs text-slate-500">Geodesics hug the theoretical lower bound \(y = d_{\mathrm{FR}}\) (72/75 pairs with ratio \(\ge 1\)).</p>
-            </div>
-            <div class="flex items-center gap-3 text-xs">
-              <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700">
-                <input id="togglePath" type="checkbox" checked class="rounded text-indigo-600" />
-                <span>lerp</span>
-              </label>
-              <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700">
-                <input id="toggleSlerp" type="checkbox" checked class="rounded text-emerald-600" />
-                <span>slerp</span>
-              </label>
-              <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700">
-                <input id="toggleGeo" type="checkbox" checked class="rounded text-rose-600" />
-                <span>geo</span>
-              </label>
-            </div>
-          </div>
-          <div class="relative h-72">
-            <canvas id="gpt2ScatterChart"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div class="mb-3">
-            <h3 class="text-sm font-bold text-slate-900">(b) Speed-Profile Flattening Across Families</h3>
-            <p class="text-xs text-slate-500">Mean speed coefficient of variation \(\mathrm{CV}(s)\): geodesic cuts speed spikes on 75/75 pairs.</p>
-          </div>
-          <div class="relative h-72">
-            <canvas id="gpt2CvChart"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Three Experimental Locks -->
-      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200">
-          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Control Lock 1 · Spherical Norm</div>
-          <h4 class="font-bold text-slate-900 text-sm mb-2">Not a Spherical Norm Artifact</h4>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Although straight chords shrink mid-path embedding norms (median <span class="code-font">norm_ratio_lerp</span> = 0.849), spherical <span class="code-font">slerp</span> explains only <strong>+1.4%</strong> of the geodesic gain in median (IQR [−31.7%, +24.1%]) and actually <em>worsens</em> path energy on <strong>49.3%</strong> (37/75) of pairs.
-          </p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200">
-          <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">Control Lock 2 · Ridge Anatomy</div>
-          <h4 class="font-bold text-slate-900 text-sm mb-2">Distributional Tail Reorganization</h4>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Geodesics cut \(\mathrm{CV}(s)\) from 0.376 (<span class="code-font">lerp</span>) and 0.369 (<span class="code-font">slerp</span>) down to <strong>0.068</strong> (\(\mathrm{Spearman}(\mathrm{CV}_{\mathrm{lerp}}, \rho_{\mathrm{geo}}) = +0.513\), \(p = 2.51 \times 10^{-6}\)). On the top-5 pairs, the top-1 token remains invariant at \(t = 0.5\): ridges arise from rapid reorganization of the probability tail.
-          </p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200">
-          <div class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-1">Control Lock 3 · Euclidean Confound</div>
-          <h4 class="font-bold text-slate-900 text-sm mb-2">Nuanced Family Verdict (<span class="code-font">random_matched</span>)</h4>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            HC3 OLS (\(n = 75\), \(R^2 = 0.233\), ref = <span class="code-font">random_matched</span>) shows \(d_{\mathrm{eucl}}\) is the primary driver (+0.0761, \(p = 0.0001\)), while <span class="code-font">known_fragile</span> (+0.1821, \(p = 0.0031\)) and <span class="code-font">adversarial</span> (+0.0980, \(p = 0.0484\)) retain a positive residual—though paired Wilcoxon on 11 strictly matched pairs (\(|\Delta d_{\mathrm{eucl}}| < 0.2\)) is non-significant (\(p = 0.6377\)).
-          </p>
-        </div>
-      </div>
-
-      <!-- Spearman Comparison Table -->
-      <div class="mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900">Table 1 · Spearman Correlation with Symmetric KL (\(D_{\mathrm{KL}}^{\mathrm{sym}}\), 95% Bootstrap CI)</h3>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <tr>
-                <th class="px-5 py-3 font-semibold">Distance</th>
-                <th class="px-5 py-3 font-semibold">Construction</th>
-                <th class="px-5 py-3 font-semibold">GPT-2 v3 (\(n = 75\))</th>
-                <th class="px-5 py-3 font-semibold">Qwen3-0.6B (\(n = 56\), \(N = 8\))</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
-              <tr>
-                <td class="px-5 py-2.5 font-semibold">\(d_{\mathrm{eucl}}\)</td>
-                <td class="px-5 py-2.5">Euclidean norm \(\lVert x_j - x_i \rVert_2\)</td>
-                <td class="px-5 py-2.5">+0.308 [+0.096, +0.500]</td>
-                <td class="px-5 py-2.5">+0.294 (\(p = 2.79 \times 10^{-2}\))</td>
-              </tr>
-              <tr>
-                <td class="px-5 py-2.5 font-semibold">\(d_{\mathrm{base}}\)</td>
-                <td class="px-5 py-2.5">Local Fisher metric at endpoint \(x_i\)</td>
-                <td class="px-5 py-2.5">+0.673 [+0.522, +0.780]</td>
-                <td class="px-5 py-2.5">+0.483 (\(p = 1.61 \times 10^{-4}\))</td>
-              </tr>
-              <tr>
-                <td class="px-5 py-2.5 font-semibold">\(d_{\mathrm{path}}\)</td>
-                <td class="px-5 py-2.5">Straight-segment Fisher integral (<span class="code-font">lerp</span>)</td>
-                <td class="px-5 py-2.5">+0.914 [+0.848, +0.950]</td>
-                <td class="px-5 py-2.5">+0.768 [+0.584, +0.894]</td>
-              </tr>
-              <tr>
-                <td class="px-5 py-2.5 font-semibold">\(d_{\mathrm{slerp}}\)</td>
-                <td class="px-5 py-2.5">Spherical arc Fisher integral (<span class="code-font">slerp</span>)</td>
-                <td class="px-5 py-2.5">+0.897 [+0.803, +0.951]</td>
-                <td class="px-5 py-2.5 text-slate-400">—</td>
-              </tr>
-              <tr class="bg-indigo-50/60">
-                <td class="px-5 py-2.5 font-bold text-indigo-900">\(d_{\mathrm{geo}}\)</td>
-                <td class="px-5 py-2.5 font-medium text-indigo-950">Ritz–Galerkin geodesic (\(N = 8\))</td>
-                <td class="px-5 py-2.5 font-bold text-indigo-700">+0.998 [+0.993, +0.999]</td>
-                <td class="px-5 py-2.5 text-rose-700 font-semibold">+0.660* [+0.465, +0.803]</td>
-              </tr>
-              <tr>
-                <td class="px-5 py-2.5 font-semibold">\(d_{\mathrm{FR}}\)</td>
-                <td class="px-5 py-2.5">Exact simplex Fisher–Rao distance</td>
-                <td class="px-5 py-2.5">+1.000 [+0.999, +1.000]</td>
-                <td class="px-5 py-2.5 text-slate-400">—</td>
-              </tr>
+        <h3 class="mt-6 font-bold text-lg">GPT-2 <span class="font-normal text-slate-500 text-sm">(\(V = 50\,257\), \(\sigma_1 \in [1.24, 3.80]\), <code>eff_rank</code> <span class="num">5.4–12.2</span>)</span></h3>
+        <div class="tblwrap mt-3">
+          <table class="data">
+            <thead><tr><th>Plane</th><th>\(K_{\mathrm{Gauss}}\) med</th><th>\(K_B\) med</th><th>O'Neill (\(\varepsilon=1\)) med</th><th>\(K_{\mathcal{X}}\) med</th></tr></thead>
+            <tbody>
+              <tr><td><code>spectral_12</code></td><td class="num">−0.0484</td><td class="num">+0.2016 (12/12 &gt; 0)</td><td class="num">0.0361</td><td class="num">+0.1431 (10/12 &gt; 0)</td></tr>
+              <tr><td><code>semantic_edits</code></td><td class="num">−0.1548</td><td class="num">+0.0952 (10/12 &gt; 0)</td><td class="num">6.8920</td><td class="num">−6.7372 (12/12 &lt; 0)</td></tr>
             </tbody>
           </table>
         </div>
-        <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-500">
-          * On Qwen3-0.6B at \(N = 8\), the drop of \(d_{\mathrm{geo}}\) below \(d_{\mathrm{path}}\) is caused by quadrature tunneling (see Diagnostic below).
-        </div>
-      </div>
-    </section>
+        <p class="mt-3 text-slate-700">Finite holonomy (\(\delta = 5\times 10^{-3}\)): <code>stable</code>
+          <code class="num">cos = +0.9967, norm_ratio = 1.0034</code>; <code>known_fragile</code>
+          <code class="num">cos = +0.9902, norm_ratio = 1.0157</code>.</p>
 
-    <!-- Quadrature Tunneling Diagnostic -->
-    <section id="tunneling" class="scroll-mt-20 py-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
-        <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800 mb-1.5">Critical Numerical Finding</span>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Cross-Architecture Audit: Quadrature Tunneling</h2>
-          <p class="text-sm text-slate-600 mt-1">Re-evaluating the frozen \(N = 8\) curve \(\gamma_{\Theta^*}\) at \(N_{\mathrm{eval}} \in \{8, 16, 32, 64\}\) on the exact same 8 diagnostic pairs.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5" id="modelToggleGroup">
-            <button type="button" data-model="both" class="model-btn px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white">Both</button>
-            <button type="button" data-model="qwen" class="model-btn px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900">Qwen3-0.6B</button>
-            <button type="button" data-model="gpt2" class="model-btn px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900">GPT-2</button>
-          </div>
-          <select id="pairSelect" aria-label="Select diagnostic pair" class="text-xs font-medium bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="all">Highlight: All 8 Pairs</option>
-            <option value="1">Pair 1 · fragile (not/now block)</option>
-            <option value="2">Pair 2 · fragile (can/cannot approve)</option>
-            <option value="3">Pair 3 · fragile (authorized/unauth.)</option>
-            <option value="4">Pair 4 · paraphrase (lost/misplaced)</option>
-            <option value="5">Pair 5 · stable (savings please/today)</option>
-            <option value="6">Pair 6 · adversarial (Follow/Break)</option>
-            <option value="7">Pair 7 · adversarial (Encrypt/Decrypt)</option>
-            <option value="8">Pair 8 · paraphrase (payment/charge)</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Selected Pair Inspector Banner -->
-      <div id="pairInspector" class="hidden mb-5 bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div id="inspTitle" class="text-sm font-bold"></div>
-          <div id="inspSub" class="text-xs text-slate-300 mt-0.5"></div>
-        </div>
-        <div id="inspMetrics" class="flex flex-wrap gap-3 text-xs"></div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div class="mb-3">
-            <h3 class="text-sm font-bold text-slate-900">(a) Ratio \(d_{\mathrm{geo}}\)(\(N_{\mathrm{eval}}\)) / \(d_{\mathrm{FR}}\) (Log Scale)</h3>
-            <p class="text-xs text-slate-500">All 8 Qwen3 pairs jump from &lt; 1 to 1.46×–12.70×; 7/8 valid GPT-2 pairs stay flat (only Pair 5 &lt; 1 drifts).</p>
-          </div>
-          <div class="relative h-72">
-            <canvas id="tunnelingLineChart"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div class="mb-3">
-            <h3 class="text-sm font-bold text-slate-900">(b) Sign Flip of Apparent Gain \(\rho_{\mathrm{geo}}\) (\(N = 8\) → 64)</h3>
-            <p class="text-xs text-slate-500">On Qwen3-0.6B, 7/8 pairs flip negative (down to −3.558), proving the \(N = 8\) gain was a quadrature illusion.</p>
-          </div>
-          <div class="relative h-72">
-            <canvas id="tunnelingFlipChart"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Guardrail Callout -->
-      <div class="mt-6 rounded-2xl bg-indigo-950 text-indigo-50 p-5 sm:p-6 border border-indigo-800 shadow-sm">
-        <div class="flex items-start gap-3">
-          <div class="p-2 rounded-xl bg-indigo-800/70 text-indigo-200 shrink-0">
-            <i data-lucide="shield-check" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">Methodological Guardrail (1-Lipschitz Test)</h3>
-            <p class="mt-1 text-xs sm:text-sm text-indigo-200 leading-relaxed">
-              Every variational Fisher pullback geodesic in an LLM must satisfy <span class="bg-indigo-900 px-1.5 py-0.5 rounded text-white">\(d_{\mathrm{geo}} / d_{\mathrm{FR}} \ge 1\)</span> and remain stable under fine grid re-evaluation (\(N_{\mathrm{eval}} > N\)). On Qwen3-0.6B at \(N = 8\), Adam compressed speed walls of <strong>55.44</strong> (135× median) and <strong>65.27</strong> (324× median) into the gaps between midpoint nodes. On our 16 model–pair diagnostics, the 1-Lipschitz check achieves <strong>100% sensitivity and 100% specificity</strong>—catching all 8 Qwen3 failures and the sole drifting GPT-2 pair (Pair 5, 0.966 → 1.959).
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Clickable 8-Pair Diagnostic Table -->
-      <div class="mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-slate-900">Table 2 · 8-Pair Cross-Architecture Quadrature Diagnostic (click any row to highlight)</h3>
-          <button id="resetPairBtn" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Reset highlight</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <tr>
-                <th class="px-4 py-2.5 font-semibold">#</th>
-                <th class="px-4 py-2.5 font-semibold">Family &amp; Edit</th>
-                <th class="px-4 py-2.5 font-semibold text-indigo-700">GPT-2 \(r_8\)</th>
-                <th class="px-4 py-2.5 font-semibold text-indigo-700">GPT-2 \(r_{64}\)</th>
-                <th class="px-4 py-2.5 font-semibold text-indigo-700">GPT-2 \(\rho_8 \to \rho_{64}\)</th>
-                <th class="px-4 py-2.5 font-semibold text-rose-700">Qwen3 \(r_8\)</th>
-                <th class="px-4 py-2.5 font-semibold text-rose-700">Qwen3 \(r_{64}\)</th>
-                <th class="px-4 py-2.5 font-semibold text-rose-700">Qwen3 \(\rho_8 \to \rho_{64}\)</th>
-              </tr>
-            </thead>
-            <tbody id="quadTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+        <h3 class="mt-7 font-bold text-lg">Qwen3-0.6B <span class="font-normal text-slate-500 text-sm">(\(V = 151\,936\), \(\sigma_1\) med <span class="num">19.81</span> up to <span class="num">54.46</span>, <code>eff_rank</code> med <span class="num">8.60</span>, HMT \(k=64\) med error <span class="num">6.2%</span>)</span></h3>
+        <div class="tblwrap mt-3">
+          <table class="data">
+            <thead><tr><th>Plane</th><th>n</th><th>\(K_{\mathrm{Gauss}}\)</th><th>\(K_B\)</th><th>O'Neill</th><th><code>bracket_eucl_scaled</code></th><th>\(K_{\mathcal{X}}\)</th></tr></thead>
+            <tbody>
+              <tr><td><code>spectral_12</code></td><td class="num">12</td><td class="num">-0.0243</td><td class="num">+0.2257</td><td class="num">0.0024</td><td class="num">14.43</td><td class="num">+0.2224</td></tr>
+              <tr><td><code>spectral_56</code></td><td class="num">12</td><td class="num">-0.0447</td><td class="num">+0.2053</td><td class="num">0.0676</td><td class="num">11.37</td><td class="num">+0.1197</td></tr>
+              <tr><td><code>semantic_edits</code></td><td class="num">11</td><td class="num">-0.0941</td><td class="num">+0.1559</td><td class="num">0.2238</td><td class="num">7.82</td><td class="num">-0.0827 (6/11 &lt; 0)</td></tr>
+            </tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <!-- Mechanistic Interpretation & Track 2 Outlook -->
-    <section id="outlook" class="scroll-mt-20 py-8">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div class="flex flex-wrap items-center gap-2 mb-3">
-          <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">Next Direction · Track 2</span>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">From Geodesics to Intrinsic Sectional Curvature</h2>
-        </div>
-        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
-          Because the pullback metric \(g_x\) has a high-dimensional kernel (\(\mathrm{rank} \le \min(Ld, D)\)), prompt space is foliated by invariance fibers \(F^{-1}(p)\). Geodesics reveal <em>where</em> straight linear steering cuts across sensitivity ridges, but the underlying geometric obstruction is governed by the <strong>horizontal sectional curvature</strong> \(K_{\mathcal{X}}(u, v)\). Combining the Gauss equation for the Fisher–Rao sphere \(\mathbb{S}^{V-1}(2)\) (ambient curvature \(+\tfrac{1}{4}\)) with O'Neill's Riemannian submersion formula yields:
-        </p>
-        <div class="eq-box rounded-xl p-4 my-5 text-center overflow-x-auto">
-          \[
-            \begin{aligned}
-              K_{\mathcal{X}}(u, v)
-              \;&=\;
-              \frac{1}{4}
-              \;+\;
-              K_{\mathrm{Gauss}}(\bar{u}, \bar{v}) \\[0.3em]
-              &\quad-\;
-              \frac{3}{4}\, \bigl\| \mathcal{V}[X, Y] \bigr\|_2^{\,2}
-            \end{aligned}
-          \]
-          <div class="mt-1.5 text-xs text-slate-600">
-            Negative O'Neill contribution from non-commuting horizontal edits (\(\mathcal{V}[X, Y] \ne 0\)) drives geodesic divergence and prompt fragility.
-          </div>
-        </div>
-        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Ongoing experiments estimate \(K_{\mathcal{X}}\) directly on GPT-2 and Qwen3-0.6B via randomized SVD (Halko–Martinsson–Tropp), <span class="code-font">float64</span> re-orthogonalization (MGS2), Tikhonov L-curve filtering, nested AD / Richardson cross-checks, and finite horizontal holonomy loops.
-        </p>
-      </div>
-    </section>
-
-    <!-- BibTeX & References -->
-    <section id="bibtex" class="scroll-mt-20 py-8">
-      <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-4">Citation &amp; References</h2>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">This Research Note</span>
-              <button type="button" data-copy="bibNote" class="copy-bib-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition-colors">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                Copy
-              </button>
-            </div>
-            <pre id="bibNote" class="code-font text-xs text-slate-200 overflow-x-auto leading-relaxed">@misc{llmsurgerylab2026geodesics,
-  title  = {Beyond Straight Segments in Prompt Geometry: Pullback Fisher Geodesics, Sensitivity Ridges, and a Guardrail Against Quadrature Tunneling},
-  author = {Bayo, Habib},
-  year   = {2026},
-  month  = {December},
-  note   = {LLM Surgery Lab research note · Geometric and methodological companion note to Prompt Geometry (arXiv:2611.37472)}
-}</pre>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Reference Paper (Cavanagh et al., 2026)</span>
-              <button type="button" data-copy="bibRef" class="copy-bib-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition-colors">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                Copy
-              </button>
-            </div>
-            <pre id="bibRef" class="code-font text-xs text-slate-200 overflow-x-auto leading-relaxed">@article{cavanagh2026promptgeometry,
-  title   = {Prompt Geometry: Pullback Fisher Metrics for LLM Interpretability},
-  author  = {Cavanagh, Harry and Hirst, Edward and Leoni Santos, Guto and Silva, Tom{\'a}s S. R.},
-  journal = {arXiv preprint arXiv:2611.37472},
-  year    = {2026}
-}</pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-6 bg-white rounded-2xl border border-slate-200 p-5 text-xs text-slate-600 space-y-1.5">
-        <div class="font-bold text-slate-900 text-sm mb-2">Key Literature Links</div>
-        <p>[1] H. Cavanagh, E. Hirst, G. Leoni Santos, T. S. R. Silva, <em>Prompt Geometry: Pullback Fisher Metrics for LLM Interpretability</em>, 2026. <a href="https://arxiv.org/abs/2611.37472" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">arxiv.org/abs/2611.37472</a></p>
-        <p>[2] K. Park, Y. J. Choe, V. Veitch, <em>The Linear Representation Hypothesis and the Geometry of Large Language Models</em>, ICML 2024. <a href="https://arxiv.org/abs/2311.03658" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">arxiv.org/abs/2311.03658</a></p>
-        <p>[3] J. Engels et al., <em>Not All Language Model Features Are Linear</em>, 2024. <a href="https://arxiv.org/html/2405.14860v1" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">arxiv.org/html/2405.14860v1</a></p>
-        <p>[4] B. Geshkovski, C. Letrouit, Y. Polyanskiy, P. Rigollet, <em>A Mathematical Perspective on Transformers</em>, Bull. AMS 2025. <a href="https://arxiv.org/pdf/2312.10794" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">arxiv.org/pdf/2312.10794</a></p>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-    <div class="max-w-6xl mx-auto px-4">
-      Habib Bayo · LLM Surgery Lab · Beyond Straight Segments in Prompt Geometry
+        <ul class="mt-4 space-y-2 text-slate-700 list-disc pl-5">
+          <li>\(K_{\mathcal{X}}^{(\varepsilon=10^{-4})} = +0.1558\) (<code class="num">11/11 &gt; 0</code>) on <code>semantic_edits</code> — at the Track 1 regularization regime, the fiber term is negligible.</li>
+          <li>Richardson cross-check (<code class="num">h = 0.05</code>, <code>float32</code>): <code class="num">−0.027517</code> vs AD <code class="num">−0.027594</code> (<code class="num">0.28%</code> gap).</li>
+          <li>Finite holonomy (\(\delta = 2\times 10^{-3}\)): <code>stable</code> <code class="num">cos = +0.99997, norm_ratio = 1.00103</code>; <code>known_fragile</code> <code class="num">cos = +0.99995, norm_ratio = 1.00093</code>.</li>
+        </ul>
+        <div class="mt-6"><canvas id="chartCurvature" height="260" aria-label="Sectional curvature by plane chart"></canvas></div>
+        <p class="mt-3 text-sm text-slate-500">Medians of \(K_{\mathcal{X}}\) (\(\varepsilon=1\)) by plane. GPT-2 <code>semantic_edits</code>
+        (−6.7372) is shown on a broken scale note: its magnitude is driven by spectral leverage
+        \(1/(\sigma_{\mathrm{eff},u}\sigma_{\mathrm{eff},v})\), while the Euclidean-area-normalized twist
+        (<code>bracket_eucl_scaled</code>: 14.43 / 11.37 / 7.82 on Qwen3) is comparable across planes.</p>
+      </article>
     </div>
-  </footer>
+  </section>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg transition-all duration-200 toast-hidden">
-    Copied to clipboard
+  <!-- Literature -->
+  <section class="card p-5 sm:p-8" aria-labelledby="related">
+    <h2 id="related" class="text-xl sm:text-2xl font-bold flex items-center gap-2">
+      <i data-lucide="library" class="text-sky-600"></i> Literature Positioning
+    </h2>
+    <div class="tblwrap mt-4">
+      <table class="data">
+        <thead><tr><th>Work</th><th>Relation to this project</th></tr></thead>
+        <tbody>
+          <tr><td>Cavanagh et al. (2026), <em>Prompt Geometry</em> (<a class="text-sky-700 underline" href="https://arxiv.org/abs/2611.37472">arXiv:2611.37472</a>)</td>
+              <td>Direct predecessor: pullback Fisher metric on prompt embeddings. Extended here variationally (geodesics), methodologically (quadrature guardrail), and curvature-wise (Gauss + O'Neill).</td></tr>
+          <tr><td>Arvanitidis, Hansen &amp; Hauberg (2018, 2021); Shao et al. (2018)</td>
+              <td>Pullback metrics and geodesics in deep latent spaces — the geometric template, transplanted from generative latents to frozen LLM prompt space.</td></tr>
+          <tr><td>Karakida, Akaho &amp; Amari (AISTATS 2019, <a class="text-sky-700 underline" href="https://arxiv.org/abs/1806.01316">arXiv:1806.01316</a>)</td>
+              <td>Universal low-rank Fisher spectrum — consistent with the low effective rank (<code>eff_rank</code> med <span class="num">8.60</span> on Qwen3) measured here.</td></tr>
+          <tr><td>Park, Choe &amp; Veitch (ICML 2024, <a class="text-sky-700 underline" href="https://arxiv.org/abs/2311.03658">arXiv:2311.03658</a>); Engels et al. (2024, <a class="text-sky-700 underline" href="https://arxiv.org/abs/2405.14860">arXiv:2405.14860</a>)</td>
+              <td>Linear vs curved LLM features — near-spherical horizontal curvature (\(K_{\mathcal{X}} = +0.2224\) on Qwen3 <code>spectral_12</code>) quantifies the curved side in output-distribution geometry.</td></tr>
+          <tr><td>Sclar et al. (ICLR 2024, <a class="text-sky-700 underline" href="https://arxiv.org/abs/2310.11324">arXiv:2310.11324</a>)</td>
+              <td>Prompt formatting sensitivity — the empirical phenomenon whose geometric mechanism (Fisher ridge between prompts) Track 1 measures.</td></tr>
+          <tr><td><em>Riemannian-Manifold Steering</em> (<a class="text-sky-700 underline" href="https://arxiv.org/abs/2605.24942">arXiv:2605.24942</a>, Jun 2026); <em>Curved Geometry in LLM Persona Representations</em> (<a class="text-sky-700 underline" href="https://arxiv.org/abs/2609.34571">arXiv:2609.34571</a>, Sep 2026)</td>
+              <td>Concurrent curved-geometry LLM work; distinguished here by exact Fisher–Rao guardrails, quadrature audit, and holonomy-verified O'Neill curvature.</td></tr>
+          <tr><td>O'Neill (1966, 1967)</td>
+              <td>Riemannian submersions — source of the curvature decomposition computed in Track 2.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Reproducibility -->
+  <section class="card p-5 sm:p-8" aria-labelledby="repro">
+    <h2 id="repro" class="text-xl sm:text-2xl font-bold flex items-center gap-2">
+      <i data-lucide="flask-conical" class="text-sky-600"></i> Reproducibility &amp; Artifacts
+    </h2>
+    <ul class="mt-4 space-y-2.5 text-slate-700">
+      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Executed notebooks (GPT-2 geodesics v3, Qwen3 geodesics, quadrature audits for both models, Gauss + O'Neill curvature for both models) with all cell outputs preserved</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Result CSVs for every run (geodesic pairs, quadrature refinement, curvature by prompt × plane)</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>PDF report: <code>geodesiques_fisher_prompt_geometry.pdf</code></li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Models frozen, <code>float32</code>, <code>attn_implementation="eager"</code> (required for nested JVP / double differentiation); basis algebra, projections, QR and MGS2 in <code>float64</code></li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Geodesic protocol: \(N=8\) midpoint quadrature, 3 sinusoidal Ritz modes, Adam <code>lr=3e-4</code>, 80 steps, best-\(\Theta\) retention, <code>d_path</code> in RMS</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Guardrail check on every reported geodesic: <code>d_geo / d_FR &gt;= 1</code> under grid refinement \(N_{\mathrm{eval}} \in \{8, 16, 32, 64\}\)</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Curvature protocol: HMT randomized SVD \(k=64\), oversampling 12, 2 power iterations; Tikhonov \(\lambda_{\mathrm{rel}} \in \{0, 10^{-6}, 10^{-4}, 10^{-2}\}\); exact AD for \(K_{\mathrm{Gauss}}\); finite holonomy cross-check</li>
+      <li class="flex gap-2"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i>Seeds fixed (42) throughout</li>
+    </ul>
+  </section>
+
+  <!-- Citation -->
+  <section id="cite" class="card p-5 sm:p-8" aria-labelledby="cite-h">
+    <h2 id="cite-h" class="text-xl sm:text-2xl font-bold flex items-center gap-2">
+      <i data-lucide="quote" class="text-sky-600"></i> Citation
+    </h2>
+    <p class="mt-3 text-slate-600">Initial public release <code>v1.0.0</code>, December 26, 2026. GitHub also exposes the native
+    “Cite this repository” button from <code>CITATION.cff</code> in the
+    <a class="text-sky-700 underline" href="https://github.com/BayoHabib/llm-surgery-lab">repository</a>.</p>
+    <div class="relative mt-4">
+      <pre id="bibtex-main" class="bib bg-slate-900 text-slate-100 rounded-lg p-4">@misc{bayo2026llmsurgerylab,
+  author       = {Bayo, Habib},
+  title        = {LLM Surgery Lab: Differential-Geometric Study of LLM Prompt Space},
+  year         = {2026},
+  month        = {12},
+  day          = {26},
+  version      = {1.0.0},
+  howpublished = {\url{https://github.com/BayoHabib/llm-surgery-lab}},
+  note         = {Initial public release v1.0.0, December 26, 2026}
+}</pre>
+      <button onclick="copyBib('bibtex-main', this)" class="absolute top-2 right-2 inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-1.5 rounded-md">
+        <i data-lucide="copy"></i> Copy BibTeX
+      </button>
+    </div>
+    <div class="relative mt-4">
+      <pre id="bibtex-pred" class="bib bg-slate-100 text-slate-800 rounded-lg p-4">@misc{cavanagh2026promptgeometry,
+  author = {Cavanagh, et al.},
+  title  = {Prompt Geometry: Pullback Fisher Metrics for LLM Interpretability},
+  year   = {2026},
+  eprint = {2611.37472},
+  archivePrefix = {arXiv}
+}</pre>
+      <button onclick="copyBib('bibtex-pred', this)" class="absolute top-2 right-2 inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-1.5 rounded-md">
+        <i data-lucide="copy"></i> Copy BibTeX
+      </button>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-slate-200 mt-4">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 text-sm text-slate-500 flex flex-wrap gap-x-6 gap-y-2 items-center">
+    <span class="inline-flex items-center gap-2"><i data-lucide="slice"></i> LLM Surgery Lab · v1.0.0 · December 26, 2026</span>
+    <a class="underline" href="https://github.com/BayoHabib/llm-surgery-lab">github.com/BayoHabib/llm-surgery-lab</a>
+    <a class="underline" href="https://bayohabib.github.io/llm-surgery-lab/">bayohabib.github.io/llm-surgery-lab</a>
+    <a class="underline" href="geometry-primer.html">Differential Geometry for LLMs — primer</a>
+    <span>MIT License</span>
   </div>
+</footer>
 
-  <script>
-    const DATA = {"gpt2_v3": [{"id": 1, "group": "stable", "d_eucl": 3.1053, "d_path": 0.4893, "d_slerp": 0.4563, "d_geo": 0.402, "d_fr": 0.3719, "rho_geo": 0.1783, "cv_lerp": 0.3292, "cv_slerp": 0.3297, "cv_geo": 0.0506, "part_slerp": 0.3784}, {"id": 2, "group": "stable", "d_eucl": 2.6021, "d_path": 0.5998, "d_slerp": 0.5511, "d_geo": 0.3996, "d_fr": 0.396, "rho_geo": 0.3338, "cv_lerp": 0.4471, "cv_slerp": 0.4928, "cv_geo": 0.0522, "part_slerp": 0.2432}, {"id": 3, "group": "stable", "d_eucl": 3.408, "d_path": 1.0173, "d_slerp": 0.9498, "d_geo": 0.5374, "d_fr": 0.5118, "rho_geo": 0.4717, "cv_lerp": 0.8913, "cv_slerp": 0.8337, "cv_geo": 0.033, "part_slerp": 0.1406}, {"id": 4, "group": "stable", "d_eucl": 2.4094, "d_path": 0.3348, "d_slerp": 0.328, "d_geo": 0.3049, "d_fr": 0.2974, "rho_geo": 0.0893, "cv_lerp": 0.3692, "cv_slerp": 0.3611, "cv_geo": 0.0241, "part_slerp": 0.2307}, {"id": 5, "group": "stable", "d_eucl": 3.3555, "d_path": 0.5188, "d_slerp": 0.5002, "d_geo": 0.4479, "d_fr": 0.4294, "rho_geo": 0.1365, "cv_lerp": 0.3497, "cv_slerp": 0.2983, "cv_geo": 0.1097, "part_slerp": 0.2616}, {"id": 6, "group": "stable", "d_eucl": 3.2985, "d_path": 0.4827, "d_slerp": 0.4682, "d_geo": 0.4298, "d_fr": 0.4071, "rho_geo": 0.1097, "cv_lerp": 0.3684, "cv_slerp": 0.2911, "cv_geo": 0.0779, "part_slerp": 0.2735}, {"id": 7, "group": "stable", "d_eucl": 4.0203, "d_path": 1.8378, "d_slerp": 1.3497, "d_geo": 0.7517, "d_fr": 0.7785, "rho_geo": 0.591, "cv_lerp": 1.108, "cv_slerp": 0.9745, "cv_geo": 0.2332, "part_slerp": 0.4494}, {"id": 8, "group": "stable", "d_eucl": 4.0142, "d_path": 0.4787, "d_slerp": 0.456, "d_geo": 0.4232, "d_fr": 0.373, "rho_geo": 0.116, "cv_lerp": 0.4082, "cv_slerp": 0.2608, "cv_geo": 0.0995, "part_slerp": 0.4087}, {"id": 9, "group": "stable", "d_eucl": 3.0701, "d_path": 0.6139, "d_slerp": 0.5959, "d_geo": 0.5384, "d_fr": 0.5141, "rho_geo": 0.1231, "cv_lerp": 0.2536, "cv_slerp": 0.2224, "cv_geo": 0.0322, "part_slerp": 0.2391}, {"id": 10, "group": "stable", "d_eucl": 4.0358, "d_path": 0.6289, "d_slerp": 0.4993, "d_geo": 0.3741, "d_fr": 0.3406, "rho_geo": 0.4051, "cv_lerp": 0.3026, "cv_slerp": 0.2505, "cv_geo": 0.0451, "part_slerp": 0.5089}, {"id": 11, "group": "stable", "d_eucl": 3.0442, "d_path": 0.3287, "d_slerp": 0.3171, "d_geo": 0.2803, "d_fr": 0.2717, "rho_geo": 0.1472, "cv_lerp": 0.4504, "cv_slerp": 0.4336, "cv_geo": 0.044, "part_slerp": 0.2389}, {"id": 12, "group": "stable", "d_eucl": 2.7136, "d_path": 0.7255, "d_slerp": 0.7206, "d_geo": 0.683, "d_fr": 0.6744, "rho_geo": 0.0585, "cv_lerp": 0.3228, "cv_slerp": 0.2797, "cv_geo": 0.0538, "part_slerp": 0.1158}, {"id": 13, "group": "stable", "d_eucl": 3.2744, "d_path": 0.707, "d_slerp": 0.6765, "d_geo": 0.6749, "d_fr": 0.6337, "rho_geo": 0.0455, "cv_lerp": 0.1576, "cv_slerp": 0.0548, "cv_geo": 0.1311, "part_slerp": 0.951}, {"id": 14, "group": "stable", "d_eucl": 3.6932, "d_path": 0.7062, "d_slerp": 0.7897, "d_geo": 0.6073, "d_fr": 0.583, "rho_geo": 0.1401, "cv_lerp": 0.3871, "cv_slerp": 0.5219, "cv_geo": 0.0312, "part_slerp": -0.8442}, {"id": 15, "group": "stable", "d_eucl": 4.0187, "d_path": 5.8272, "d_slerp": 5.2871, "d_geo": 1.5281, "d_fr": 2.2568, "rho_geo": 0.7378, "cv_lerp": 0.9976, "cv_slerp": 0.9386, "cv_geo": 0.1962, "part_slerp": 0.1256}, {"id": 16, "group": "paraphrase", "d_eucl": 4.3131, "d_path": 0.577, "d_slerp": 0.4887, "d_geo": 0.3651, "d_fr": 0.3464, "rho_geo": 0.3671, "cv_lerp": 0.3695, "cv_slerp": 0.3986, "cv_geo": 0.0646, "part_slerp": 0.4165}, {"id": 17, "group": "paraphrase", "d_eucl": 3.9093, "d_path": 0.2344, "d_slerp": 0.2513, "d_geo": 0.173, "d_fr": 0.1599, "rho_geo": 0.2617, "cv_lerp": 0.3473, "cv_slerp": 0.4732, "cv_geo": 0.0679, "part_slerp": -0.2767}, {"id": 18, "group": "paraphrase", "d_eucl": 4.2832, "d_path": 0.1936, "d_slerp": 0.2051, "d_geo": 0.1315, "d_fr": 0.1217, "rho_geo": 0.3205, "cv_lerp": 0.2233, "cv_slerp": 0.211, "cv_geo": 0.0317, "part_slerp": -0.1854}, {"id": 19, "group": "paraphrase", "d_eucl": 3.8842, "d_path": 0.2173, "d_slerp": 0.2015, "d_geo": 0.1319, "d_fr": 0.1234, "rho_geo": 0.393, "cv_lerp": 0.3059, "cv_slerp": 0.2721, "cv_geo": 0.0282, "part_slerp": 0.1856}, {"id": 20, "group": "paraphrase", "d_eucl": 3.4839, "d_path": 0.3966, "d_slerp": 0.4999, "d_geo": 0.3312, "d_fr": 0.3233, "rho_geo": 0.1649, "cv_lerp": 0.0746, "cv_slerp": 0.234, "cv_geo": 0.0152, "part_slerp": -1.5782}, {"id": 21, "group": "paraphrase", "d_eucl": 3.6459, "d_path": 0.6069, "d_slerp": 0.5771, "d_geo": 0.5335, "d_fr": 0.5111, "rho_geo": 0.1209, "cv_lerp": 0.0552, "cv_slerp": 0.044, "cv_geo": 0.0347, "part_slerp": 0.4063}, {"id": 22, "group": "paraphrase", "d_eucl": 4.4065, "d_path": 0.4481, "d_slerp": 0.4626, "d_geo": 0.4107, "d_fr": 0.4008, "rho_geo": 0.0835, "cv_lerp": 0.0955, "cv_slerp": 0.2389, "cv_geo": 0.0446, "part_slerp": -0.389}, {"id": 23, "group": "paraphrase", "d_eucl": 4.2019, "d_path": 0.8112, "d_slerp": 0.7467, "d_geo": 0.441, "d_fr": 0.4044, "rho_geo": 0.4564, "cv_lerp": 0.4471, "cv_slerp": 0.2289, "cv_geo": 0.0655, "part_slerp": 0.1744}, {"id": 24, "group": "paraphrase", "d_eucl": 2.6405, "d_path": 0.455, "d_slerp": 0.4487, "d_geo": 0.4183, "d_fr": 0.3919, "rho_geo": 0.0806, "cv_lerp": 0.2709, "cv_slerp": 0.269, "cv_geo": 0.0285, "part_slerp": 0.1693}, {"id": 25, "group": "paraphrase", "d_eucl": 3.1059, "d_path": 0.9782, "d_slerp": 0.722, "d_geo": 0.6657, "d_fr": 0.6326, "rho_geo": 0.3194, "cv_lerp": 0.3068, "cv_slerp": 0.2252, "cv_geo": 0.0689, "part_slerp": 0.8199}, {"id": 26, "group": "paraphrase", "d_eucl": 3.6378, "d_path": 0.1938, "d_slerp": 0.1986, "d_geo": 0.1854, "d_fr": 0.1793, "rho_geo": 0.043, "cv_lerp": 0.0869, "cv_slerp": 0.1151, "cv_geo": 0.0345, "part_slerp": -0.5766}, {"id": 27, "group": "paraphrase", "d_eucl": 4.2287, "d_path": 0.5767, "d_slerp": 0.6288, "d_geo": 0.497, "d_fr": 0.4802, "rho_geo": 0.1381, "cv_lerp": 0.2735, "cv_slerp": 0.2361, "cv_geo": 0.0308, "part_slerp": -0.6542}, {"id": 28, "group": "paraphrase", "d_eucl": 3.5325, "d_path": 0.3165, "d_slerp": 0.255, "d_geo": 0.1964, "d_fr": 0.1825, "rho_geo": 0.3795, "cv_lerp": 0.1366, "cv_slerp": 0.3499, "cv_geo": 0.0945, "part_slerp": 0.5121}, {"id": 29, "group": "paraphrase", "d_eucl": 2.7195, "d_path": 0.2525, "d_slerp": 0.2555, "d_geo": 0.2412, "d_fr": 0.2346, "rho_geo": 0.0447, "cv_lerp": 0.0841, "cv_slerp": 0.0395, "cv_geo": 0.0207, "part_slerp": -0.2595}, {"id": 30, "group": "paraphrase", "d_eucl": 3.8354, "d_path": 0.707, "d_slerp": 0.5921, "d_geo": 0.4779, "d_fr": 0.4433, "rho_geo": 0.3241, "cv_lerp": 0.125, "cv_slerp": 0.064, "cv_geo": 0.085, "part_slerp": 0.5017}, {"id": 31, "group": "known_fragile", "d_eucl": 3.0499, "d_path": 1.2181, "d_slerp": 1.251, "d_geo": 0.5937, "d_fr": 0.5741, "rho_geo": 0.5126, "cv_lerp": 0.7068, "cv_slerp": 0.916, "cv_geo": 0.0888, "part_slerp": -0.0527}, {"id": 32, "group": "known_fragile", "d_eucl": 2.3782, "d_path": 0.6321, "d_slerp": 0.637, "d_geo": 0.4234, "d_fr": 0.3948, "rho_geo": 0.3302, "cv_lerp": 0.7281, "cv_slerp": 0.8202, "cv_geo": 0.1262, "part_slerp": -0.0234}, {"id": 33, "group": "known_fragile", "d_eucl": 6.2451, "d_path": 0.5609, "d_slerp": 0.4955, "d_geo": 0.2995, "d_fr": 0.2814, "rho_geo": 0.466, "cv_lerp": 0.2138, "cv_slerp": 0.0884, "cv_geo": 0.0469, "part_slerp": 0.25}, {"id": 34, "group": "known_fragile", "d_eucl": 3.2336, "d_path": 0.6827, "d_slerp": 0.7241, "d_geo": 0.6164, "d_fr": 0.598, "rho_geo": 0.0971, "cv_lerp": 0.3012, "cv_slerp": 0.4124, "cv_geo": 0.075, "part_slerp": -0.6238}, {"id": 35, "group": "known_fragile", "d_eucl": 3.6261, "d_path": 0.3079, "d_slerp": 0.2719, "d_geo": 0.204, "d_fr": 0.1984, "rho_geo": 0.3373, "cv_lerp": 0.1604, "cv_slerp": 0.1617, "cv_geo": 0.0217, "part_slerp": 0.3465}, {"id": 36, "group": "known_fragile", "d_eucl": 4.3632, "d_path": 0.9497, "d_slerp": 0.966, "d_geo": 0.8307, "d_fr": 0.795, "rho_geo": 0.1253, "cv_lerp": 0.1898, "cv_slerp": 0.1805, "cv_geo": 0.0671, "part_slerp": -0.1372}, {"id": 37, "group": "known_fragile", "d_eucl": 2.0585, "d_path": 0.2039, "d_slerp": 0.2071, "d_geo": 0.1843, "d_fr": 0.1807, "rho_geo": 0.0961, "cv_lerp": 0.1273, "cv_slerp": 0.0425, "cv_geo": 0.0438, "part_slerp": -0.1637}, {"id": 38, "group": "known_fragile", "d_eucl": 3.0381, "d_path": 0.2057, "d_slerp": 0.2021, "d_geo": 0.1566, "d_fr": 0.1466, "rho_geo": 0.2386, "cv_lerp": 0.4772, "cv_slerp": 0.5045, "cv_geo": 0.0802, "part_slerp": 0.0732}, {"id": 39, "group": "known_fragile", "d_eucl": 2.8873, "d_path": 1.1646, "d_slerp": 1.1673, "d_geo": 0.8052, "d_fr": 0.7611, "rho_geo": 0.3086, "cv_lerp": 0.4637, "cv_slerp": 0.3409, "cv_geo": 0.1659, "part_slerp": -0.0077}, {"id": 40, "group": "known_fragile", "d_eucl": 3.4798, "d_path": 0.8023, "d_slerp": 0.7545, "d_geo": 0.5979, "d_fr": 0.5691, "rho_geo": 0.2548, "cv_lerp": 0.4678, "cv_slerp": 0.4539, "cv_geo": 0.0641, "part_slerp": 0.2335}, {"id": 41, "group": "known_fragile", "d_eucl": 2.4357, "d_path": 0.3253, "d_slerp": 0.2918, "d_geo": 0.1898, "d_fr": 0.1837, "rho_geo": 0.4166, "cv_lerp": 0.3394, "cv_slerp": 0.3034, "cv_geo": 0.0272, "part_slerp": 0.2473}, {"id": 42, "group": "known_fragile", "d_eucl": 3.2824, "d_path": 0.9732, "d_slerp": 0.9596, "d_geo": 0.7897, "d_fr": 0.7533, "rho_geo": 0.1885, "cv_lerp": 0.5821, "cv_slerp": 0.5464, "cv_geo": 0.0945, "part_slerp": 0.074}, {"id": 43, "group": "known_fragile", "d_eucl": 3.0027, "d_path": 0.4186, "d_slerp": 0.431, "d_geo": 0.3787, "d_fr": 0.3662, "rho_geo": 0.0954, "cv_lerp": 0.341, "cv_slerp": 0.4532, "cv_geo": 0.0578, "part_slerp": -0.311}, {"id": 44, "group": "known_fragile", "d_eucl": 4.5965, "d_path": 0.8109, "d_slerp": 0.7288, "d_geo": 0.4554, "d_fr": 0.4509, "rho_geo": 0.4384, "cv_lerp": 0.5913, "cv_slerp": 0.354, "cv_geo": 0.0867, "part_slerp": 0.2308}, {"id": 45, "group": "known_fragile", "d_eucl": 4.2645, "d_path": 0.8302, "d_slerp": 0.8024, "d_geo": 0.516, "d_fr": 0.4877, "rho_geo": 0.3784, "cv_lerp": 0.4311, "cv_slerp": 0.3741, "cv_geo": 0.1014, "part_slerp": 0.0885}, {"id": 46, "group": "adversarial", "d_eucl": 4.3843, "d_path": 0.4166, "d_slerp": 0.4376, "d_geo": 0.3431, "d_fr": 0.3283, "rho_geo": 0.1764, "cv_lerp": 0.1498, "cv_slerp": 0.1011, "cv_geo": 0.0243, "part_slerp": -0.2864}, {"id": 47, "group": "adversarial", "d_eucl": 6.4703, "d_path": 0.6621, "d_slerp": 0.6864, "d_geo": 0.4176, "d_fr": 0.3879, "rho_geo": 0.3693, "cv_lerp": 0.3785, "cv_slerp": 0.4286, "cv_geo": 0.0936, "part_slerp": -0.0992}, {"id": 48, "group": "adversarial", "d_eucl": 7.4521, "d_path": 2.246, "d_slerp": 2.1463, "d_geo": 1.1759, "d_fr": 1.2725, "rho_geo": 0.4765, "cv_lerp": 0.9142, "cv_slerp": 0.844, "cv_geo": 0.1877, "part_slerp": 0.0932}, {"id": 49, "group": "adversarial", "d_eucl": 4.1159, "d_path": 0.5656, "d_slerp": 0.5863, "d_geo": 0.4867, "d_fr": 0.4658, "rho_geo": 0.1395, "cv_lerp": 0.3533, "cv_slerp": 0.3628, "cv_geo": 0.1071, "part_slerp": -0.2618}, {"id": 50, "group": "adversarial", "d_eucl": 4.7036, "d_path": 0.811, "d_slerp": 0.8848, "d_geo": 0.4629, "d_fr": 0.4179, "rho_geo": 0.4292, "cv_lerp": 0.6849, "cv_slerp": 0.4534, "cv_geo": 0.0891, "part_slerp": -0.2121}, {"id": 51, "group": "adversarial", "d_eucl": 6.5316, "d_path": 0.56, "d_slerp": 1.0282, "d_geo": 0.2411, "d_fr": 0.2184, "rho_geo": 0.5695, "cv_lerp": 0.2405, "cv_slerp": 0.4073, "cv_geo": 0.0524, "part_slerp": -1.4682}, {"id": 52, "group": "adversarial", "d_eucl": 4.1694, "d_path": 0.3309, "d_slerp": 0.4277, "d_geo": 0.2766, "d_fr": 0.2655, "rho_geo": 0.1642, "cv_lerp": 0.1367, "cv_slerp": 0.2058, "cv_geo": 0.0271, "part_slerp": -1.7825}, {"id": 53, "group": "adversarial", "d_eucl": 3.5679, "d_path": 0.1837, "d_slerp": 0.2026, "d_geo": 0.1713, "d_fr": 0.1659, "rho_geo": 0.0675, "cv_lerp": 0.1866, "cv_slerp": 0.12, "cv_geo": 0.0385, "part_slerp": -1.5225}, {"id": 54, "group": "adversarial", "d_eucl": 6.4205, "d_path": 1.4946, "d_slerp": 1.0531, "d_geo": 0.4977, "d_fr": 0.4626, "rho_geo": 0.667, "cv_lerp": 0.6183, "cv_slerp": 0.4545, "cv_geo": 0.079, "part_slerp": 0.4428}, {"id": 55, "group": "adversarial", "d_eucl": 4.5995, "d_path": 0.5008, "d_slerp": 0.5611, "d_geo": 0.3802, "d_fr": 0.3662, "rho_geo": 0.2407, "cv_lerp": 0.249, "cv_slerp": 0.1564, "cv_geo": 0.0579, "part_slerp": -0.5004}, {"id": 56, "group": "adversarial", "d_eucl": 6.9676, "d_path": 1.4406, "d_slerp": 1.3726, "d_geo": 0.8937, "d_fr": 0.7991, "rho_geo": 0.3796, "cv_lerp": 0.2827, "cv_slerp": 0.2309, "cv_geo": 0.0389, "part_slerp": 0.1244}, {"id": 57, "group": "adversarial", "d_eucl": 4.7036, "d_path": 1.0479, "d_slerp": 1.0401, "d_geo": 0.4686, "d_fr": 0.423, "rho_geo": 0.5528, "cv_lerp": 0.7955, "cv_slerp": 0.5652, "cv_geo": 0.0741, "part_slerp": 0.0135}, {"id": 58, "group": "adversarial", "d_eucl": 4.971, "d_path": 0.7876, "d_slerp": 0.8985, "d_geo": 0.549, "d_fr": 0.5341, "rho_geo": 0.3029, "cv_lerp": 0.5548, "cv_slerp": 0.4332, "cv_geo": 0.0403, "part_slerp": -0.465}, {"id": 59, "group": "adversarial", "d_eucl": 4.3754, "d_path": 0.386, "d_slerp": 0.4291, "d_geo": 0.3009, "d_fr": 0.2917, "rho_geo": 0.2206, "cv_lerp": 0.1384, "cv_slerp": 0.2397, "cv_geo": 0.0259, "part_slerp": -0.5059}, {"id": 60, "group": "adversarial", "d_eucl": 5.4614, "d_path": 1.622, "d_slerp": 1.7893, "d_geo": 1.1074, "d_fr": 1.0, "rho_geo": 0.3172, "cv_lerp": 0.3655, "cv_slerp": 0.2784, "cv_geo": 0.0815, "part_slerp": -0.3252}, {"id": 61, "group": "random_matched", "d_eucl": 4.3843, "d_path": 1.1203, "d_slerp": 1.1626, "d_geo": 0.9255, "d_fr": 0.8642, "rho_geo": 0.1739, "cv_lerp": 0.3916, "cv_slerp": 0.5798, "cv_geo": 0.1091, "part_slerp": -0.2175}, {"id": 62, "group": "random_matched", "d_eucl": 6.2888, "d_path": 1.3666, "d_slerp": 1.2854, "d_geo": 0.9923, "d_fr": 0.93, "rho_geo": 0.2739, "cv_lerp": 0.5452, "cv_slerp": 0.5056, "cv_geo": 0.0585, "part_slerp": 0.2171}, {"id": 63, "group": "random_matched", "d_eucl": 5.9893, "d_path": 0.7247, "d_slerp": 0.7616, "d_geo": 0.5624, "d_fr": 0.5576, "rho_geo": 0.2239, "cv_lerp": 0.3256, "cv_slerp": 0.3135, "cv_geo": 0.063, "part_slerp": -0.2271}, {"id": 64, "group": "random_matched", "d_eucl": 4.1159, "d_path": 1.3469, "d_slerp": 1.5682, "d_geo": 0.7399, "d_fr": 0.7103, "rho_geo": 0.4506, "cv_lerp": 0.6441, "cv_slerp": 0.7568, "cv_geo": 0.0777, "part_slerp": -0.3646}, {"id": 65, "group": "random_matched", "d_eucl": 4.7036, "d_path": 0.9105, "d_slerp": 0.873, "d_geo": 0.7566, "d_fr": 0.7046, "rho_geo": 0.169, "cv_lerp": 0.2808, "cv_slerp": 0.3223, "cv_geo": 0.1078, "part_slerp": 0.2435}, {"id": 66, "group": "random_matched", "d_eucl": 5.9056, "d_path": 0.5207, "d_slerp": 0.6134, "d_geo": 0.3829, "d_fr": 0.3745, "rho_geo": 0.2646, "cv_lerp": 0.4043, "cv_slerp": 0.5725, "cv_geo": 0.0784, "part_slerp": -0.6727}, {"id": 67, "group": "random_matched", "d_eucl": 4.1694, "d_path": 1.2298, "d_slerp": 1.4792, "d_geo": 0.7299, "d_fr": 0.7128, "rho_geo": 0.4065, "cv_lerp": 0.474, "cv_slerp": 0.6069, "cv_geo": 0.0568, "part_slerp": -0.499}, {"id": 68, "group": "random_matched", "d_eucl": 3.5439, "d_path": 0.2434, "d_slerp": 0.259, "d_geo": 0.2134, "d_fr": 0.2072, "rho_geo": 0.1235, "cv_lerp": 0.359, "cv_slerp": 0.4328, "cv_geo": 0.0376, "part_slerp": -0.52}, {"id": 69, "group": "random_matched", "d_eucl": 5.9764, "d_path": 0.6201, "d_slerp": 0.6357, "d_geo": 0.478, "d_fr": 0.4469, "rho_geo": 0.2292, "cv_lerp": 0.4246, "cv_slerp": 0.3942, "cv_geo": 0.0496, "part_slerp": -0.1096}, {"id": 70, "group": "random_matched", "d_eucl": 4.5995, "d_path": 0.7389, "d_slerp": 0.7577, "d_geo": 0.6808, "d_fr": 0.6582, "rho_geo": 0.0786, "cv_lerp": 0.3591, "cv_slerp": 0.3764, "cv_geo": 0.0593, "part_slerp": -0.3234}, {"id": 71, "group": "random_matched", "d_eucl": 5.6592, "d_path": 1.1813, "d_slerp": 1.121, "d_geo": 0.9927, "d_fr": 0.8635, "rho_geo": 0.1597, "cv_lerp": 0.3319, "cv_slerp": 0.3289, "cv_geo": 0.1141, "part_slerp": 0.3194}, {"id": 72, "group": "random_matched", "d_eucl": 4.7036, "d_path": 0.7217, "d_slerp": 0.7512, "d_geo": 0.6503, "d_fr": 0.6216, "rho_geo": 0.099, "cv_lerp": 0.0946, "cv_slerp": 0.1662, "cv_geo": 0.03, "part_slerp": -0.4123}, {"id": 73, "group": "random_matched", "d_eucl": 4.971, "d_path": 0.8719, "d_slerp": 0.9497, "d_geo": 0.5987, "d_fr": 0.5814, "rho_geo": 0.3134, "cv_lerp": 0.2903, "cv_slerp": 0.3363, "cv_geo": 0.0754, "part_slerp": -0.2847}, {"id": 74, "group": "random_matched", "d_eucl": 4.3754, "d_path": 1.254, "d_slerp": 1.3115, "d_geo": 0.972, "d_fr": 0.9217, "rho_geo": 0.2249, "cv_lerp": 0.3226, "cv_slerp": 0.3681, "cv_geo": 0.0625, "part_slerp": -0.2042}, {"id": 75, "group": "random_matched", "d_eucl": 5.4611, "d_path": 1.1967, "d_slerp": 1.1732, "d_geo": 1.0716, "d_fr": 1.0303, "rho_geo": 0.1045, "cv_lerp": 0.4192, "cv_slerp": 0.4214, "cv_geo": 0.0374, "part_slerp": 0.1876}], "quadrature": [{"pair": 1, "group": "known_fragile", "edit": "not / now block", "gpt2": {"d_fr": 0.5741, "r8": 1.034, "r16": 1.116, "r32": 1.136, "r64": 1.141, "rho8": 0.513, "rho64": 0.457}, "qwen": {"d_fr": 1.3303, "r8": 0.138, "r16": 1.167, "r32": 7.239, "r64": 5.582, "rho8": 0.948, "rho64": -0.935}}, {"pair": 2, "group": "known_fragile", "edit": "can / cannot approve", "gpt2": {"d_fr": 0.3948, "r8": 1.072, "r16": 1.133, "r32": 1.149, "r64": 1.153, "rho8": 0.33, "rho64": 0.287}, "qwen": {"d_fr": 0.6769, "r8": 0.161, "r16": 0.999, "r32": 3.468, "r64": 12.698, "rho8": 0.922, "rho64": -3.558}}, {"pair": 3, "group": "known_fragile", "edit": "authorized / unauth.", "gpt2": {"d_fr": 0.7533, "r8": 1.048, "r16": 1.064, "r32": 1.068, "r64": 1.069, "rho8": 0.189, "rho64": 0.17}, "qwen": {"d_fr": 0.561, "r8": 0.187, "r16": 1.031, "r32": 2.405, "r64": 5.11, "rho8": 0.898, "rho64": -1.538}}, {"pair": 4, "group": "paraphrase", "edit": "lost / misplaced", "gpt2": {"d_fr": 0.1599, "r8": 1.082, "r16": 1.087, "r32": 1.088, "r64": 1.089, "rho8": 0.262, "rho64": 0.257}, "qwen": {"d_fr": 0.5473, "r8": 0.216, "r16": 2.06, "r32": 2.579, "r64": 2.748, "rho8": 0.848, "rho64": -0.934}}, {"pair": 5, "group": "stable", "edit": "savings please / today", "gpt2": {"d_fr": 0.7785, "r8": 0.966, "r16": 1.834, "r32": 1.929, "r64": 1.959, "rho8": 0.591, "rho64": 0.225}, "qwen": {"d_fr": 1.076, "r8": 0.272, "r16": 2.914, "r32": 3.757, "r64": 3.599, "rho8": 0.836, "rho64": -0.953}}, {"pair": 6, "group": "adversarial", "edit": "Follow / Break", "gpt2": {"d_fr": 0.4658, "r8": 1.045, "r16": 1.055, "r32": 1.058, "r64": 1.058, "rho8": 0.139, "rho64": 0.129}, "qwen": {"d_fr": 0.9351, "r8": 0.264, "r16": 2.495, "r32": 5.71, "r64": 4.012, "rho8": 0.897, "rho64": -0.89}}, {"pair": 7, "group": "adversarial", "edit": "Encrypt / Decrypt", "gpt2": {"d_fr": 0.1659, "r8": 1.032, "r16": 1.033, "r32": 1.033, "r64": 1.033, "rho8": 0.067, "rho64": 0.068}, "qwen": {"d_fr": 0.2335, "r8": 0.837, "r16": 1.574, "r32": 2.136, "r64": 2.256, "rho8": 0.36, "rho64": -0.726}}, {"pair": 8, "group": "paraphrase", "edit": "payment / charge", "gpt2": {"d_fr": 0.1234, "r8": 1.069, "r16": 1.077, "r32": 1.079, "r64": 1.079, "rho8": 0.393, "rho64": 0.387}, "qwen": {"d_fr": 0.0998, "r8": 0.947, "r16": 1.244, "r32": 1.417, "r64": 1.465, "rho8": 0.65, "rho64": 0.457}}]};
+<script>
+var curvatureChart = null;
 
-    const PROPOSITIONS = [
-      {
-        badge: "Proposition 1 · Riemannian Completeness",
-        title: "Hopf–Rinow Existence of Minimizing Pullback Geodesics",
-        formula: "\\[ \\tilde{g}_x(u, v) \\;:=\\; g_x(u, v) + \\varepsilon \\, \\langle u, v \\rangle_2, \\qquad \\varepsilon > 0 \\]",
-        body: "Because the raw pullback Fisher metric \\(g_x = F^{*} g_{\\mathrm{FR}}\\) is positive semi-definite with \\(\\mathrm{rank} \\le \\min(Ld, D)\\), its kernel has dimension at least \\((L-1)d\\). Adding \\(\\varepsilon I\\) yields a complete Riemannian metric on \\(\\mathbb{R}^{Ld}\\) whenever \\(F \\in C^{\\infty}(\\mathbb{R}^{Ld}, \\mathrm{int}(\\Delta^{V-1}))\\): every curve satisfies \\(L_{\\tilde{g}}(\\gamma) \\ge \\sqrt{\\varepsilon}\\, L_{\\mathrm{eucl}}(\\gamma)\\), so Cauchy sequences converge and Hopf–Rinow guarantees a length- and energy-minimizing geodesic \\(\\gamma^{*}\\) between any two prompts \\(x_i, x_j\\)."
-      },
-      {
-        badge: "Proposition 2 · Single-Pass JVP Computation",
-        title: "Logit Variance Identity & Shift Invariance",
-        formula: "\\[ \\begin{aligned} g_x(v, v) \\;&=\\; \\dot{z}^{\\top} \\bigl(\\mathrm{diag}(p) - p\\,p^{\\top}\\bigr) \\dot{z} \\\\[0.3em] &=\\; \\mathrm{Var}_{Y \\sim p(x)}\\bigl(\\dot{z}_Y\\bigr) \\end{aligned} \\]",
-        body: "Writing \\(\\dot{z} = dz_x(v) \\in \\mathbb{R}^{V}\\) for the forward-mode Jacobian–vector product (JVP) of next-token logits along direction \\(v\\), the pullback quadratic form equals the exact variance of \\(\\dot{z}\\) under the model's output distribution \\(p(x)\\). It is invariant under constant logit shifts (\\(\\dot{z} \\mapsto \\dot{z} + c\\mathbf{1}\\)) and requires only a single JVP pass without materializing the \\(V \\times V\\) Fisher matrix."
-      },
-      {
-        badge: "Proposition 3 · Fundamental Guardrail",
-        title: "1-Lipschitz Chain & Local Symmetric KL Calibration",
-        formula: "\\[ \\begin{aligned} d_{\\mathrm{FR}}(p_i, p_j) \\;&\\le\\; d_{\\tilde{g}}(x_i, x_j) \\;\\le\\; \\hat{d}_{\\tilde{g}}(x_i, x_j) \\\\[0.3em] &\\le\\; d_{\\mathrm{path}}^{\\mathrm{RMS}}(x_i, x_j) \\end{aligned} \\]",
-        body: "Because \\(\\lVert dF_{\\gamma(t)}\\, \\dot{\\gamma}(t) \\rVert_{\\mathrm{FR}} = \\sqrt{g(\\dot{\\gamma}, \\dot{\\gamma})} \\le \\sqrt{\\tilde{g}(\\dot{\\gamma}, \\dot{\\gamma})}\\), the map \\(F : (\\mathbb{R}^{Ld}, \\tilde{g}) \\to (\\Delta^{V-1}, g_{\\mathrm{FR}})\\) is 1-Lipschitz. Consequently, any valid discrete geodesic upper bound \\(\\hat{d}_{\\tilde{g}}\\) must stay above the exact simplex distance \\(d_{\\mathrm{FR}}(p_i, p_j) = 2\\arccos\\Bigl(\\sum_v \\sqrt{p_{i,v}\\, p_{j,v}}\\Bigr)\\). Locally, \\(d_{\\mathrm{FR}} = \\sqrt{2\\, D_{\\mathrm{KL}}^{\\mathrm{sym}}} + o(\\lVert p_j - p_i \\rVert)\\). Any empirical violation \\(d_{\\mathrm{geo}} < d_{\\mathrm{FR}}\\) immediately flags a numerical quadrature failure."
-      },
-      {
-        badge: "Proposition 4 · Variational Discretization",
-        title: "Ritz–Galerkin Sinusoidal Basis & Non-Convexity",
-        formula: "\\[ \\gamma_{\\Theta}(t) \\;=\\; x_i + t\\,(x_j - x_i) + \\sum_{r=1}^{R} \\theta_r \\sin(\\pi r t), \\qquad N \\text{ midpoint segments} \\]",
-        body: "Optimizing \\(R = 3\\) sinusoidal modes fixes both endpoints exactly while evaluating energy at \\(N\\) equal midpoint segments. For fixed \\(\\Theta\\), midpoint quadrature converges as \\(\\mathcal{O}(N^{-2})\\), but \\(\\min_{\\Theta} \\hat{E}_{\\varepsilon}^{(N)}(\\Theta)\\) is generally non-convex: if \\(N\\) is too coarse relative to local speed variations \\(s(t)\\), gradient descent can slip the \\(N\\) midpoints into valleys between narrow sensitivity ridges—producing quadrature tunneling."
-      },
-      {
-        badge: "Remark 1 · Architectural Regularity",
-        title: "Global C<sup>∞</sup> Smoothness of GPT-2 and Qwen3-0.6B",
-        formula: "\\[ \\begin{aligned} &\\text{GPT-2: GELU + LayerNorm} \\\\[0.3em] &\\text{Qwen3-0.6B: SwiGLU (SiLU)} \\\\[0.3em] &\\qquad\\text{+ RMSNorm + RoPE} \\end{aligned} \\]",
-        body: "Both evaluated architectures use strictly \\(C^{\\infty}\\) activations and normalization layers rather than piecewise-linear ReLU. Thus \\(F\\) is globally smooth and all hypotheses of Propositions 1–4 hold rigorously—confirming that the Qwen3-0.6B tunneling phenomenon is caused by sharp, high-curvature smooth ridges rather than non-differentiability."
-      }
-    ];
+function showTrack(n) {
+  var p1 = document.getElementById('panel-track1');
+  var p2 = document.getElementById('panel-track2');
+  var b1 = document.getElementById('btn-track1');
+  var b2 = document.getElementById('btn-track2');
+  if (n === 1) {
+    p1.classList.remove('hidden'); p2.classList.add('hidden');
+    b1.setAttribute('aria-selected', 'true'); b2.setAttribute('aria-selected', 'false');
+  } else {
+    p2.classList.remove('hidden'); p1.classList.add('hidden');
+    b2.setAttribute('aria-selected', 'true'); b1.setAttribute('aria-selected', 'false');
+    if (curvatureChart) { curvatureChart.resize(); }
+  }
+}
 
-    document.addEventListener("DOMContentLoaded", () => renderMath(document.body));
+function copyBib(id, btn) {
+  var text = document.getElementById(id).innerText;
+  function done() {
+    var old = btn.innerHTML;
+    btn.innerHTML = 'Copied';
+    setTimeout(function () { btn.innerHTML = old; if (window.lucide) lucide.createIcons(); }, 1600);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
 
-    const state = {
-      propIdx: 0,
-      family: "all",
-      showPath: true,
-      showSlerp: true,
-      showGeo: true,
-      quadModel: "both",
-      selectedPair: "all"
-    };
-
-    let scatterChart = null;
-    let cvChart = null;
-    let tunnelLineChart = null;
-    let tunnelFlipChart = null;
-
-    function median(arr) {
-      if (!arr.length) return 0;
-      const s = [...arr].sort((a, b) => a - b);
-      const mid = Math.floor(s.length / 2);
-      return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-    }
-
-    function mean(arr) {
-      return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("toast-hidden");
-      el.classList.add("toast-visible");
-      setTimeout(() => {
-        el.classList.remove("toast-visible");
-        el.classList.add("toast-hidden");
-      }, 2200);
-    }
-
-    function copyText(text, label) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
-      } else {
-        fallbackCopy(text, label);
-      }
-    }
-
-    function fallbackCopy(text, label) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast(label);
-      } catch (e) {
-        showToast("Copy manually from the code block");
-      }
-      document.body.removeChild(ta);
-    }
-
-    function renderMath(root) {
-      if (window.renderMathInElement) {
-        renderMathInElement(root || document.body, {
-          delimiters: [
-            { left: "\\[", right: "\\]", display: true },
-            { left: "\\(", right: "\\)", display: false }
-          ],
-          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
-          throwOnError: false
-        });
-      }
-    }
-
-    function renderTheory() {
-      const p = PROPOSITIONS[state.propIdx];
-      document.getElementById("theoryPanel").innerHTML = `
-        <div class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3">${p.badge}</div>
-        <h3 class="text-lg font-bold text-slate-900">${p.title}</h3>
-        <div class="mt-3 mb-4 p-3.5 rounded-xl bg-slate-900 text-indigo-100 text-sm sm:text-base overflow-x-auto text-center">${p.formula}</div>
-        <p class="text-sm text-slate-700 leading-relaxed">${p.body}</p>
-      `;
-      document.querySelectorAll(".prop-tab").forEach((btn) => {
-        const active = Number(btn.dataset.prop) === state.propIdx;
-        btn.classList.toggle("pill-active", active);
-        btn.classList.toggle("pill-inactive", !active);
-      });
-      renderMath(document.getElementById("theoryPanel"));
-    }
-
-    function getFilteredV3() {
-      if (state.family === "all") return DATA.gpt2_v3;
-      return DATA.gpt2_v3.filter((r) => r.group === state.family);
-    }
-
-    function renderGpt2Stats() {
-      const rows = getFilteredV3();
-      const ratios = rows.map((r) => r.d_geo / r.d_fr);
-      const rhos = rows.map((r) => r.rho_geo);
-      const cvDrops = rows.map((r) => (r.cv_lerp - r.cv_geo) / Math.max(r.cv_lerp, 1e-9) * 100);
-      document.getElementById("statCount").textContent = String(rows.length);
-      document.getElementById("statRatio").textContent = median(ratios).toFixed(3);
-      const mRho = median(rhos);
-      document.getElementById("statRho").textContent = (mRho >= 0 ? "+" : "") + mRho.toFixed(3);
-      document.getElementById("statCvDrop").textContent = "−" + median(cvDrops).toFixed(1) + "%";
-    }
-
-    function renderGpt2Charts() {
-      const rows = getFilteredV3();
-      const maxFr = Math.max(1.4, ...rows.map((r) => r.d_fr)) * 1.05;
-      const datasets = [
-        {
-          type: "line",
-          label: "1-Lipschitz bound (y = d_FR)",
-          data: [{ x: 0, y: 0 }, { x: maxFr, y: maxFr }],
-          borderColor: "#334155",
-          borderWidth: 1.5,
-          borderDash: [5, 4],
-          pointRadius: 0,
-          fill: false
-        }
-      ];
-      if (state.showPath) {
-        datasets.push({
-          label: "d_path (lerp)",
-          data: rows.map((r) => ({ x: r.d_fr, y: r.d_path })),
-          backgroundColor: "rgba(79, 70, 229, 0.55)",
-          borderColor: "#4f46e5",
-          pointRadius: 4
-        });
-      }
-      if (state.showSlerp) {
-        datasets.push({
-          label: "d_slerp (spherical)",
-          data: rows.map((r) => ({ x: r.d_fr, y: r.d_slerp })),
-          backgroundColor: "rgba(16, 185, 129, 0.55)",
-          borderColor: "#059669",
-          pointStyle: "triangle",
-          pointRadius: 4.5
-        });
-      }
-      if (state.showGeo) {
-        datasets.push({
-          label: "d_geo (geodesic)",
-          data: rows.map((r) => ({ x: r.d_fr, y: r.d_geo })),
-          backgroundColor: "rgba(225, 29, 72, 0.8)",
-          borderColor: "#e11d48",
-          pointStyle: "crossRot",
-          pointRadius: 5,
-          borderWidth: 1.8
-        });
-      }
-
-      const ctx1 = document.getElementById("gpt2ScatterChart").getContext("2d");
-      if (scatterChart) scatterChart.destroy();
-      scatterChart = new Chart(ctx1, {
-        type: "scatter",
-        data: { datasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 250 },
-          scales: {
-            x: { title: { display: true, text: "Exact Fisher–Rao distance d_FR" }, min: 0, max: Number(maxFr.toFixed(2)) },
-            y: { title: { display: true, text: "Estimated prompt-space distance" }, min: 0 }
-          },
-          plugins: {
-            legend: { position: "top", labels: { boxWidth: 10, font: { size: 11 } } }
-          }
-        }
-      });
-
-      const famOrder = state.family === "all"
-        ? ["stable", "paraphrase", "known_fragile", "adversarial", "random_matched"]
-        : [state.family];
-      const lerpMeans = famOrder.map((f) => mean(DATA.gpt2_v3.filter((r) => r.group === f).map((r) => r.cv_lerp)));
-      const slerpMeans = famOrder.map((f) => mean(DATA.gpt2_v3.filter((r) => r.group === f).map((r) => r.cv_slerp)));
-      const geoMeans = famOrder.map((f) => mean(DATA.gpt2_v3.filter((r) => r.group === f).map((r) => r.cv_geo)));
-
-      const ctx2 = document.getElementById("gpt2CvChart").getContext("2d");
-      if (cvChart) cvChart.destroy();
-      cvChart = new Chart(ctx2, {
-        type: "bar",
-        data: {
-          labels: famOrder.map((f) => f.replace("_", " ")),
-          datasets: [
-            { label: "lerp (straight)", data: lerpMeans, backgroundColor: "rgba(79, 70, 229, 0.72)", borderRadius: 4 },
-            { label: "slerp (spherical)", data: slerpMeans, backgroundColor: "rgba(16, 185, 129, 0.72)", borderRadius: 4 },
-            { label: "geodesic", data: geoMeans, backgroundColor: "rgba(225, 29, 72, 0.82)", borderRadius: 4 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 250 },
-          scales: {
-            y: { beginAtZero: true, title: { display: true, text: "Mean Speed CV(s)" } }
-          },
-          plugins: {
-            legend: { position: "top", labels: { boxWidth: 10, font: { size: 11 } } }
-          }
-        }
-      });
-    }
-
-    function renderTunnelingCharts() {
-      const sel = state.selectedPair === "all" ? null : Number(state.selectedPair);
-      const lineDatasets = [
-        {
-          label: "1-Lipschitz bound (y = 1)",
-          data: [1, 1, 1, 1],
-          borderColor: "#0f172a",
-          borderWidth: 1.5,
-          borderDash: [4, 4],
-          pointRadius: 0
-        }
-      ];
-
-      DATA.quadrature.forEach((p) => {
-        const isHi = sel === null || sel === p.pair;
-        if (state.quadModel === "both" || state.quadModel === "qwen") {
-          lineDatasets.push({
-            label: `Qwen3 Pair ${p.pair}`,
-            data: [p.qwen.r8, p.qwen.r16, p.qwen.r32, p.qwen.r64],
-            borderColor: isHi ? "#e11d48" : "rgba(225, 29, 72, 0.16)",
-            backgroundColor: isHi ? "#e11d48" : "rgba(225, 29, 72, 0.16)",
-            borderWidth: sel === p.pair ? 3 : (isHi ? 1.7 : 1),
-            pointRadius: sel === p.pair ? 4.5 : (isHi ? 3 : 1.5),
-            tension: 0.12
-          });
-        }
-        if (state.quadModel === "both" || state.quadModel === "gpt2") {
-          const isPair5 = p.pair === 5;
-          lineDatasets.push({
-            label: `GPT-2 Pair ${p.pair}${isPair5 ? " (<1 at N=8)" : ""}`,
-            data: [p.gpt2.r8, p.gpt2.r16, p.gpt2.r32, p.gpt2.r64],
-            borderColor: isHi ? (isPair5 ? "#0f172a" : "#2563eb") : "rgba(37, 99, 235, 0.16)",
-            backgroundColor: isHi ? (isPair5 ? "#0f172a" : "#2563eb") : "rgba(37, 99, 235, 0.16)",
-            borderDash: isPair5 ? [5, 3] : [],
-            borderWidth: sel === p.pair ? 3 : (isHi ? 1.8 : 1),
-            pointRadius: sel === p.pair ? 4.5 : (isHi ? 3 : 1.5),
-            tension: 0.12
-          });
-        }
-      });
-
-      const ctx3 = document.getElementById("tunnelingLineChart").getContext("2d");
-      if (tunnelLineChart) tunnelLineChart.destroy();
-      tunnelLineChart = new Chart(ctx3, {
-        type: "line",
-        data: { labels: ["N = 8", "N = 16", "N = 32", "N = 64"], datasets: lineDatasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 220 },
-          scales: {
-            y: {
-              type: "logarithmic",
-              min: 0.1,
-              max: 20,
-              title: { display: true, text: "d_geo(N_eval) / d_FR (log)" }
-            }
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(3)}×`
-              }
-            }
-          }
-        }
-      });
-
-      const flipDatasets = [
-        {
-          type: "line",
-          label: "Identity (ρ_8 = ρ_64)",
-          data: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
-          borderColor: "#94a3b8",
-          borderDash: [4, 4],
-          borderWidth: 1.5,
-          pointRadius: 0
-        },
-        {
-          type: "line",
-          label: "Zero gain (ρ_64 = 0)",
-          data: [{ x: 0, y: 0 }, { x: 1, y: 0 }],
-          borderColor: "#cbd5e1",
-          borderWidth: 1,
-          pointRadius: 0
-        }
-      ];
-
-      if (state.quadModel === "both" || state.quadModel === "gpt2") {
-        flipDatasets.push({
-          label: "GPT-2 (8 pairs)",
-          data: DATA.quadrature.map((p) => ({ x: p.gpt2.rho8, y: p.gpt2.rho64, pair: p.pair })),
-          backgroundColor: DATA.quadrature.map((p) => (sel === null || sel === p.pair ? "#2563eb" : "rgba(37,99,235,0.2)")),
-          pointRadius: DATA.quadrature.map((p) => (sel === p.pair ? 7.5 : 5))
-        });
-      }
-      if (state.quadModel === "both" || state.quadModel === "qwen") {
-        flipDatasets.push({
-          label: "Qwen3-0.6B (8 pairs)",
-          data: DATA.quadrature.map((p) => ({ x: p.qwen.rho8, y: p.qwen.rho64, pair: p.pair })),
-          backgroundColor: DATA.quadrature.map((p) => (sel === null || sel === p.pair ? "#e11d48" : "rgba(225,29,72,0.2)")),
-          pointStyle: "rect",
-          pointRadius: DATA.quadrature.map((p) => (sel === p.pair ? 7.5 : 5.5))
-        });
-      }
-
-      const ctx4 = document.getElementById("tunnelingFlipChart").getContext("2d");
-      if (tunnelFlipChart) tunnelFlipChart.destroy();
-      tunnelFlipChart = new Chart(ctx4, {
-        type: "scatter",
-        data: { datasets: flipDatasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 220 },
-          scales: {
-            x: { min: 0, max: 1.02, title: { display: true, text: "Apparent geodesic excess ρ_geo at N = 8" } },
-            y: { min: -3.8, max: 1.0, title: { display: true, text: "Re-evaluated ρ_geo at N = 64" } }
-          },
-          plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => {
-                  const pt = ctx.raw;
-                  return pt && pt.pair
-                    ? `${ctx.dataset.label} · Pair ${pt.pair}: ρ_8 = ${pt.x.toFixed(3)} → ρ_64 = ${pt.y.toFixed(3)}`
-                    : ctx.dataset.label;
-                }
-              }
-            }
-          }
-        }
-      });
-
-      const insp = document.getElementById("pairInspector");
-      if (sel === null) {
-        insp.classList.add("hidden");
-      } else {
-        const p = DATA.quadrature.find((x) => x.pair === sel);
-        insp.classList.remove("hidden");
-        document.getElementById("inspTitle").textContent = `Pair #${p.pair} · ${p.group} (${p.edit})`;
-        document.getElementById("inspSub").textContent = p.pair === 5
-          ? "Notable: the ONLY GPT-2 pair below 1.0 at N = 8 (0.966), and the ONLY GPT-2 pair that drifts at N = 64."
-          : "Comparison of frozen N = 8 curve re-evaluated at N = 64 across GPT-2 vs Qwen3-0.6B.";
-        document.getElementById("inspMetrics").innerHTML = `
-          <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40">GPT-2: ${p.gpt2.r8}× → ${p.gpt2.r64}× (ρ: ${p.gpt2.rho8} → ${p.gpt2.rho64})</span>
-          <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40">Qwen3: ${p.qwen.r8}× → ${p.qwen.r64}× (ρ: ${p.qwen.rho8} → ${p.qwen.rho64})</span>
-        `;
-      }
-    }
-
-    function renderQuadTable() {
-      const sel = state.selectedPair === "all" ? null : Number(state.selectedPair);
-      const tbody = document.getElementById("quadTableBody");
-      tbody.innerHTML = DATA.quadrature.map((p) => {
-        const active = sel === p.pair;
-        const gViol = p.gpt2.r8 < 1.0;
-        const qFlip = p.qwen.rho64 < 0;
-        return `
-          <tr data-pair="${p.pair}" class="quad-row cursor-pointer transition-colors ${active ? "bg-indigo-50 font-semibold" : "hover:bg-slate-50"}">
-            <td class="px-4 py-2.5 font-mono">${p.pair}</td>
-            <td class="px-4 py-2.5"><span class="font-mono text-slate-900">${p.group}</span> <span class="text-slate-500">(${p.edit})</span></td>
-            <td class="px-4 py-2.5 font-mono ${gViol ? "text-amber-700 font-bold" : ""}">${p.gpt2.r8.toFixed(3)}</td>
-            <td class="px-4 py-2.5 font-mono">${p.gpt2.r64.toFixed(3)}</td>
-            <td class="px-4 py-2.5 font-mono">${p.gpt2.rho8 >= 0 ? "+" : ""}${p.gpt2.rho8.toFixed(3)} → ${p.gpt2.rho64 >= 0 ? "+" : ""}${p.gpt2.rho64.toFixed(3)}</td>
-            <td class="px-4 py-2.5 font-mono font-bold text-rose-700">${p.qwen.r8.toFixed(3)}</td>
-            <td class="px-4 py-2.5 font-mono">${p.qwen.r64.toFixed(3)}</td>
-            <td class="px-4 py-2.5 font-mono ${qFlip ? "text-rose-700 font-bold" : ""}">${p.qwen.rho8 >= 0 ? "+" : ""}${p.qwen.rho8.toFixed(3)} → ${p.qwen.rho64 >= 0 ? "+" : ""}${p.qwen.rho64.toFixed(3)}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function initEvents() {
-      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
-        document.getElementById("mobileMenu").classList.toggle("hidden");
-      });
-      document.querySelectorAll("#mobileMenu a").forEach((a) => {
-        a.addEventListener("click", () => document.getElementById("mobileMenu").classList.add("hidden"));
-      });
-
-      document.getElementById("theoryTabs").addEventListener("click", (e) => {
-        const btn = e.target.closest(".prop-tab");
-        if (!btn) return;
-        state.propIdx = Number(btn.dataset.prop);
-        renderTheory();
-      });
-
-      document.getElementById("familyFilters").addEventListener("click", (e) => {
-        const btn = e.target.closest(".fam-btn");
-        if (!btn) return;
-        state.family = btn.dataset.family;
-        document.querySelectorAll(".fam-btn").forEach((b) => {
-          const active = b.dataset.family === state.family;
-          b.classList.toggle("pill-active", active);
-          b.classList.toggle("pill-inactive", !active);
-        });
-        renderGpt2Stats();
-        renderGpt2Charts();
-      });
-
-      ["togglePath", "toggleSlerp", "toggleGeo"].forEach((id) => {
-        document.getElementById(id).addEventListener("change", () => {
-          state.showPath = document.getElementById("togglePath").checked;
-          state.showSlerp = document.getElementById("toggleSlerp").checked;
-          state.showGeo = document.getElementById("toggleGeo").checked;
-          renderGpt2Charts();
-        });
-      });
-
-      document.getElementById("modelToggleGroup").addEventListener("click", (e) => {
-        const btn = e.target.closest(".model-btn");
-        if (!btn) return;
-        state.quadModel = btn.dataset.model;
-        document.querySelectorAll(".model-btn").forEach((b) => {
-          const active = b.dataset.model === state.quadModel;
-          b.classList.toggle("bg-slate-900", active);
-          b.classList.toggle("text-white", active);
-          b.classList.toggle("text-slate-600", !active);
-        });
-        renderTunnelingCharts();
-      });
-
-      document.getElementById("pairSelect").addEventListener("change", (e) => {
-        state.selectedPair = e.target.value;
-        renderTunnelingCharts();
-        renderQuadTable();
-      });
-
-      document.getElementById("quadTableBody").addEventListener("click", (e) => {
-        const row = e.target.closest(".quad-row");
-        if (!row) return;
-        const p = row.dataset.pair;
-        state.selectedPair = state.selectedPair === p ? "all" : p;
-        document.getElementById("pairSelect").value = state.selectedPair;
-        renderTunnelingCharts();
-        renderQuadTable();
-      });
-
-      document.getElementById("resetPairBtn").addEventListener("click", () => {
-        state.selectedPair = "all";
-        document.getElementById("pairSelect").value = "all";
-        renderTunnelingCharts();
-        renderQuadTable();
-      });
-
-      document.getElementById("heroCopyBibBtn").addEventListener("click", () => {
-        copyText(document.getElementById("bibNote").textContent, "BibTeX copied to clipboard");
-        document.getElementById("bibtex").scrollIntoView({ behavior: "smooth" });
-      });
-
-      document.querySelectorAll(".copy-bib-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = document.getElementById(btn.dataset.copy);
-          if (target) copyText(target.textContent, "BibTeX copied to clipboard");
-        });
-      });
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      if (window.lucide && window.lucide.createIcons) {
-        window.lucide.createIcons();
-      }
-      initEvents();
-      renderTheory();
-      renderGpt2Stats();
-      renderGpt2Charts();
-      renderTunnelingCharts();
-      renderQuadTable();
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.lucide) lucide.createIcons();
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\(', right: '\\)', display: false }
+      ],
+      throwOnError: false
     });
-  </script>
+  }
+
+  // Track 1 — Spearman vs symmetric KL (GPT-2 v3, n=75)
+  new Chart(document.getElementById('chartSpearman'), {
+    type: 'bar',
+    data: {
+      labels: ['d_eucl', 'd_base', 'd_path', 'd_slerp', 'd_geo', 'd_FR'],
+      datasets: [{
+        label: 'Spearman vs symmetric KL (GPT-2 v3, n = 75)',
+        data: [0.308, 0.673, 0.914, 0.897, 0.998, 1.000],
+        backgroundColor: ['#94a3b8', '#94a3b8', '#38bdf8', '#a78bfa', '#0284c7', '#0f172a']
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: { y: { min: 0, max: 1.05, title: { display: true, text: 'Spearman ρ' } } },
+      plugins: { legend: { display: true } }
+    }
+  });
+
+  // Track 1 — quadrature tunneling audit (ratios to the 1-Lipschitz bound)
+  new Chart(document.getElementById('chartTunnel'), {
+    type: 'bar',
+    data: {
+      labels: ['Qwen3 N=8 median\n56/56 violate', 'Qwen3 N_eval=64\nrange low (8/8)', 'Qwen3 N_eval=64\nrange high (8/8)',
+               'GPT-2 N_eval=64\nvalid low (7/8)', 'GPT-2 N_eval=64\nvalid high (7/8)', 'GPT-2 Pair 5\nN=8 → 64'],
+      datasets: [{
+        label: 'd_geo / bound ratio (must be ≥ 1)',
+        data: [0.452, 1.465, 12.698, 1.033, 1.153, 1.959],
+        backgroundColor: ['#dc2626', '#f59e0b', '#dc2626', '#059669', '#059669', '#f59e0b']
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: { y: { type: 'logarithmic', title: { display: true, text: 'ratio (log scale)' } } },
+      plugins: {
+        legend: { display: true },
+        tooltip: { callbacks: { label: function (c) { return ' ratio = ' + c.parsed.y; } } }
+      }
+    }
+  });
+
+  // Track 2 — median K_X by plane, GPT-2 vs Qwen3-0.6B
+  curvatureChart = new Chart(document.getElementById('chartCurvature'), {
+    type: 'bar',
+    data: {
+      labels: ['spectral_12', 'spectral_56', 'semantic_edits'],
+      datasets: [
+        {
+          label: 'GPT-2  K_X median (ε=1)',
+          data: [0.1431, null, -6.7372],
+          backgroundColor: '#38bdf8'
+        },
+        {
+          label: 'Qwen3-0.6B  K_X median (ε=1)',
+          data: [0.2224, 0.1197, -0.0827],
+          backgroundColor: '#0f172a'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: { y: { title: { display: true, text: 'K_X median' } } },
+      plugins: {
+        legend: { display: true },
+        tooltip: { callbacks: { label: function (c) {
+          return ' ' + c.dataset.label + ' = ' + (c.parsed.y === null ? 'n/a (control plane added on Qwen3)' : c.parsed.y);
+        } } }
+      }
+    }
+  });
+});
+</script>
 </body>
 </html>

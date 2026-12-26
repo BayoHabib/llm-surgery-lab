@@ -1,17 +1,39 @@
 cff-version: 1.2.0
-message: "If you use this research note, please cite it as below."
-title: "Beyond Straight Segments in Prompt Geometry: Pullback Fisher Geodesics, Sensitivity Ridges, and a Guardrail Against Quadrature Tunneling"
-type: dataset
+message: "If you use this work, please cite it as below."
+title: "LLM Surgery Lab: Differential-Geometric Study of LLM Prompt Space"
+abstract: >-
+  Variational pullback Fisher geodesics, quadrature tunneling and the
+  1-Lipschitz guardrail, and Gauss + O'Neill horizontal sectional curvature
+  with finite holonomy verification in frozen Transformers (GPT-2 and
+  Qwen3-0.6B). Geometric and methodological extension of Prompt Geometry:
+  Pullback Fisher Metrics for LLM Interpretability (Cavanagh et al.,
+  arXiv:2611.37472, Nov 2026).
+type: software
 authors:
   - family-names: "Bayo"
     given-names: "Habib"
-date-released: 2026-12-26
-url: "https://bayohabib.github.io/llm-surgery-lab/"
+version: "1.0.0"
+date-released: "2026-12-26"
 repository-code: "https://github.com/BayoHabib/llm-surgery-lab"
-abstract: "Variational estimation of pullback Fisher-Rao geodesics in LLM embedding space (GPT-2, n=75; Qwen3-0.6B, n=56), sensitivity ridges between prompts, and a 1-Lipschitz guardrail against quadrature tunneling."
+url: "https://bayohabib.github.io/llm-surgery-lab/"
+license: MIT
 keywords:
-  - LLM
-  - Fisher-Rao metric
-  - prompt geometry
+  - large language models
+  - Fisher information metric
+  - pullback metric
+  - Riemannian geometry
   - geodesics
+  - sectional curvature
+  - O'Neill formula
+  - holonomy
   - interpretability
+references:
+  - type: article
+    title: "Prompt Geometry: Pullback Fisher Metrics for LLM Interpretability"
+    authors:
+      - family-names: "Cavanagh"
+        given-names: "et al."
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2611.37472"
