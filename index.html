@@ -14,7 +14,9 @@
 <style>
   html { scroll-behavior: smooth; }
   body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  html, body { overflow-x: hidden; }
+  html, body { overflow-x: clip; }
+  .card { overflow-x: clip; }
+  section p, section li, section dd { overflow-wrap: break-word; }
   .eq { overflow-x: auto; overflow-y: hidden; padding: .35rem 0; -webkit-overflow-scrolling: touch; max-width: 100%; }
   .eq .katex { font-size: 1.02em; }
   @media (max-width: 640px) { .eq .katex { font-size: .92em; } }
@@ -408,10 +410,10 @@
 </main>
 
 <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Figure at full resolution">
-  <button onclick="closeLightbox()" aria-label="Close" class="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-white text-slate-900 text-sm font-semibold px-3 py-1.5 rounded-md hover:bg-slate-200">
+  <button onclick="closeLightbox()" aria-label="Close" class="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 bg-white text-slate-900 text-sm font-semibold px-3 py-1.5 rounded-md hover:bg-slate-200">
     <i data-lucide="x"></i> Close
   </button>
-  <img id="lightbox-img" src="" alt="Topographic Fisher map at full resolution" class="max-w-full max-h-full h-auto rounded-lg shadow-2xl">
+  <img id="lightbox-img" src="" alt="Topographic Fisher map at full resolution" class="min-w-0 max-w-full max-h-full w-auto h-auto object-contain rounded-lg shadow-2xl">
 </div>
 
 <footer class="border-t border-slate-200 mt-4">
