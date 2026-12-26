@@ -47,6 +47,14 @@
     .eq-box .katex-display { margin: 0.35em 0; }
     .eq-box .katex { font-size: 1.12em; }
     #theoryPanel .katex-display { margin: 0.2em 0; }
+    .eq-box .katex-display, #theoryPanel .katex-display {
+      overflow-x: auto; overflow-y: hidden; padding: 0.25em 0.1em;
+      scrollbar-width: thin;
+    }
+    @media (max-width: 640px) {
+      .eq-box .katex { font-size: 0.98em; }
+      #theoryPanel .katex-display .katex { font-size: 0.95em; }
+    }
     #theoryPanel .katex { color: inherit; }
     .pill-active {
       background-color: #1e293b;
@@ -176,11 +184,13 @@
 
         <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
           \[
-            d_{\mathrm{path}}(x_i, x_j) - d_{\mathrm{FR}}(p_i, p_j)
-            \;=\;
-            \underbrace{\Delta_{\mathrm{in}} = d_{\mathrm{path}} - d_{\tilde{g}} \ge 0}_{\text{straight-segment non-geodesicity}}
-            \;+\;
-            \underbrace{\Delta_{\mathrm{out}} = d_{\tilde{g}} - d_{\mathrm{FR}} \ge 0}_{\text{image-manifold obstruction}}
+            \begin{aligned}
+              d_{\mathrm{path}}(x_i, x_j) - d_{\mathrm{FR}}(p_i, p_j)
+              \;&=\;
+              \underbrace{\Delta_{\mathrm{in}} = d_{\mathrm{path}} - d_{\tilde{g}} \ge 0}_{\text{straight-segment non-geodesicity}} \\[0.4em]
+              &\quad+\;
+              \underbrace{\Delta_{\mathrm{out}} = d_{\tilde{g}} - d_{\mathrm{FR}} \ge 0}_{\text{image-manifold obstruction}}
+            \end{aligned}
           \]
           <div class="mt-2 text-xs text-slate-600">
             Exact split between <strong>straight-segment non-geodesicity</strong> (\(\Delta_{\mathrm{in}}\)) and <strong>image-manifold obstruction</strong> (\(\Delta_{\mathrm{out}}\)). Here \(d_{\tilde{g}}\) is the true geodesic distance of the regularized pullback metric \(\tilde{g} = g + \varepsilon I\).
@@ -488,13 +498,15 @@
         </p>
         <div class="eq-box rounded-xl p-4 my-5 text-center overflow-x-auto">
           \[
-            K_{\mathcal{X}}(u, v)
-            \;=\;
-            \frac{1}{4}
-            \;+\;
-            K_{\mathrm{Gauss}}(\bar{u}, \bar{v})
-            \;-\;
-            \frac{3}{4}\, \bigl\| \mathcal{V}[X, Y] \bigr\|_2^{\,2}
+            \begin{aligned}
+              K_{\mathcal{X}}(u, v)
+              \;&=\;
+              \frac{1}{4}
+              \;+\;
+              K_{\mathrm{Gauss}}(\bar{u}, \bar{v}) \\[0.3em]
+              &\quad-\;
+              \frac{3}{4}\, \bigl\| \mathcal{V}[X, Y] \bigr\|_2^{\,2}
+            \end{aligned}
           \]
           <div class="mt-1.5 text-xs text-slate-600">
             Negative O'Neill contribution from non-commuting horizontal edits (\(\mathcal{V}[X, Y] \ne 0\)) drives geodesic divergence and prompt fragility.
@@ -583,13 +595,13 @@
       {
         badge: "Proposition 2 · Single-Pass JVP Computation",
         title: "Logit Variance Identity & Shift Invariance",
-        formula: "\\[ g_x(v, v) \\;=\\; \\dot{z}^{\\top} \\bigl(\\mathrm{diag}(p) - p\\,p^{\\top}\\bigr) \\dot{z} \\;=\\; \\mathrm{Var}_{Y \\sim p(x)}\\bigl(\\dot{z}_Y\\bigr) \\]",
+        formula: "\\[ \\begin{aligned} g_x(v, v) \\;&=\\; \\dot{z}^{\\top} \\bigl(\\mathrm{diag}(p) - p\\,p^{\\top}\\bigr) \\dot{z} \\\\[0.3em] &=\\; \\mathrm{Var}_{Y \\sim p(x)}\\bigl(\\dot{z}_Y\\bigr) \\end{aligned} \\]",
         body: "Writing \\(\\dot{z} = dz_x(v) \\in \\mathbb{R}^{V}\\) for the forward-mode Jacobian–vector product (JVP) of next-token logits along direction \\(v\\), the pullback quadratic form equals the exact variance of \\(\\dot{z}\\) under the model's output distribution \\(p(x)\\). It is invariant under constant logit shifts (\\(\\dot{z} \\mapsto \\dot{z} + c\\mathbf{1}\\)) and requires only a single JVP pass without materializing the \\(V \\times V\\) Fisher matrix."
       },
       {
         badge: "Proposition 3 · Fundamental Guardrail",
         title: "1-Lipschitz Chain & Local Symmetric KL Calibration",
-        formula: "\\[ d_{\\mathrm{FR}}(p_i, p_j) \\;\\le\\; d_{\\tilde{g}}(x_i, x_j) \\;\\le\\; \\hat{d}_{\\tilde{g}}(x_i, x_j) \\;\\le\\; d_{\\mathrm{path}}^{\\mathrm{RMS}}(x_i, x_j) \\]",
+        formula: "\\[ \\begin{aligned} d_{\\mathrm{FR}}(p_i, p_j) \\;&\\le\\; d_{\\tilde{g}}(x_i, x_j) \\;\\le\\; \\hat{d}_{\\tilde{g}}(x_i, x_j) \\\\[0.3em] &\\le\\; d_{\\mathrm{path}}^{\\mathrm{RMS}}(x_i, x_j) \\end{aligned} \\]",
         body: "Because \\(\\lVert dF_{\\gamma(t)}\\, \\dot{\\gamma}(t) \\rVert_{\\mathrm{FR}} = \\sqrt{g(\\dot{\\gamma}, \\dot{\\gamma})} \\le \\sqrt{\\tilde{g}(\\dot{\\gamma}, \\dot{\\gamma})}\\), the map \\(F : (\\mathbb{R}^{Ld}, \\tilde{g}) \\to (\\Delta^{V-1}, g_{\\mathrm{FR}})\\) is 1-Lipschitz. Consequently, any valid discrete geodesic upper bound \\(\\hat{d}_{\\tilde{g}}\\) must stay above the exact simplex distance \\(d_{\\mathrm{FR}}(p_i, p_j) = 2\\arccos\\Bigl(\\sum_v \\sqrt{p_{i,v}\\, p_{j,v}}\\Bigr)\\). Locally, \\(d_{\\mathrm{FR}} = \\sqrt{2\\, D_{\\mathrm{KL}}^{\\mathrm{sym}}} + o(\\lVert p_j - p_i \\rVert)\\). Any empirical violation \\(d_{\\mathrm{geo}} < d_{\\mathrm{FR}}\\) immediately flags a numerical quadrature failure."
       },
       {
@@ -600,8 +612,8 @@
       },
       {
         badge: "Remark 1 · Architectural Regularity",
-        title: "Global C^∞ Smoothness of GPT-2 and Qwen3-0.6B",
-        formula: "\\[ \\text{GPT-2: GELU + LayerNorm} \\qquad \\big| \\qquad \\text{Qwen3-0.6B: SwiGLU (SiLU) + RMSNorm + RoPE} \\]",
+        title: "Global C<sup>∞</sup> Smoothness of GPT-2 and Qwen3-0.6B",
+        formula: "\\[ \\begin{aligned} &\\text{GPT-2: GELU + LayerNorm} \\\\[0.3em] &\\text{Qwen3-0.6B: SwiGLU (SiLU) + RMSNorm + RoPE} \\end{aligned} \\]",
         body: "Both evaluated architectures use strictly \\(C^{\\infty}\\) activations and normalization layers rather than piecewise-linear ReLU. Thus \\(F\\) is globally smooth and all hypotheses of Propositions 1–4 hold rigorously—confirming that the Qwen3-0.6B tunneling phenomenon is caused by sharp, high-curvature smooth ridges rather than non-differentiability."
       }
     ];
