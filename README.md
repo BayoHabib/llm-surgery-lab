@@ -53,6 +53,19 @@ a numerical failure mode.
 - [`data/gpt2_sectional_curvature.csv`](data/gpt2_sectional_curvature.csv) —
   Track 2 pilot: horizontal sectional curvature estimates (Gauss + O'Neill)
   on GPT-2.
+- [`notebooks/`](notebooks/) — executed notebooks (code + outputs) behind
+  every number above, run on Colab T4, 2026-12-26:
+  1. [`01_gpt2_geodesics_v3.ipynb`](notebooks/01_gpt2_geodesics_v3.ipynb) —
+     GPT-2, 75 pairs, the three control locks (slerp, ridge anatomy,
+     Fisher–Rao bound + random-matched control).
+  2. [`02_qwen3_geodesics.ipynb`](notebooks/02_qwen3_geodesics.ipynb) —
+     Qwen3-0.6B, 56 pairs, same protocol (tunneling regime).
+  3. [`03_qwen3_quadrature_diagnostic.ipynb`](notebooks/03_qwen3_quadrature_diagnostic.ipynb)
+     and [`04_gpt2_quadrature_diagnostic.ipynb`](notebooks/04_gpt2_quadrature_diagnostic.ipynb)
+     — frozen-curve re-evaluation at N_eval ∈ {8, 16, 32, 64}.
+  4. [`05_gpt2_sectional_curvature.ipynb`](notebooks/05_gpt2_sectional_curvature.ipynb)
+     — Track 2 curvature estimator (Gauss + O'Neill), toy-model unit test
+     and finite-holonomy validation included.
 
 ## Next direction
 
