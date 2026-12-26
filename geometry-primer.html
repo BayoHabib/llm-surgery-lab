@@ -89,9 +89,10 @@
         </p>
         <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
           \[
-            F : \mathbb{R}^{Ld} \;\longrightarrow\; \Delta^{V-1},
-            \qquad
-            x \;\longmapsto\; p(x) = \mathrm{softmax}\bigl(z(x)\bigr)
+            \begin{aligned}
+              F : \mathbb{R}^{Ld} &\;\longrightarrow\; \Delta^{V-1} \\[0.3em]
+              x &\;\longmapsto\; p(x) = \mathrm{softmax}\bigl(z(x)\bigr)
+            \end{aligned}
           \]
           <div class="mt-2 text-xs text-slate-600">\(z(x) \in \mathbb{R}^{V}\) are the logits. Two spaces, one smooth map: geometry is the study of how distances and directions transform under \(F\).</div>
         </div>
@@ -200,10 +201,12 @@
         </p>
         <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
           \[
-            D_{\mathrm{KL}}\bigl(p \,\|\, p + dp\bigr)
-            \;=\;
-            \frac{1}{2} \sum_{v} \frac{dp_v^{\,2}}{p_v}
-            \;+\; o\bigl(\lVert dp \rVert^2\bigr)
+            \begin{aligned}
+              D_{\mathrm{KL}}\bigl(p \,\|\, p + dp\bigr)
+              \;&=\;
+              \frac{1}{2} \sum_{v} \frac{dp_v^{\,2}}{p_v} \\[0.3em]
+              &\quad+\; o\bigl(\lVert dp \rVert^2\bigr)
+            \end{aligned}
           \]
           <div class="mt-2 text-xs text-slate-600">The quadratic term is (half) the <strong>Fisher information metric</strong>: \(g^{\mathrm{FR}}_p(dp, dp) = \sum_v dp_v^2 / p_v\). Changes to rare tokens (\(p_v\) small) count for more — as they should.</div>
         </div>
@@ -251,9 +254,10 @@
         </p>
         <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
           \[
-            g_x(u, v) \;:=\; g^{\mathrm{FR}}_{F(x)}\bigl(dF_x(u),\, dF_x(v)\bigr),
-            \qquad\text{i.e.}\qquad
-            g = F^{*} g^{\mathrm{FR}}
+            \begin{aligned}
+              g_x(u, v) &\;:=\; g^{\mathrm{FR}}_{F(x)}\bigl(dF_x(u),\, dF_x(v)\bigr) \\[0.3em]
+              \text{i.e.}\quad g &\;= F^{*} g^{\mathrm{FR}}
+            \end{aligned}
           \]
           <div class="mt-2 text-xs text-slate-600">The pullback Fisher metric on prompt space. An edit is long exactly to the extent that it changes what the model will say next.</div>
         </div>
@@ -337,9 +341,12 @@
         </p>
         <div class="eq-box rounded-xl p-4 sm:p-5 my-5 text-center overflow-x-auto">
           \[
-            \gamma_{\Theta}(t)
-            \;=\;
-            x_i + t\,(x_j - x_i) + \sum_{r=1}^{R} \theta_r \sin(\pi r t)
+            \begin{aligned}
+              \gamma_{\Theta}(t)
+              \;&=\;
+              x_i + t\,(x_j - x_i) \\[0.3em]
+              &\quad+\; \sum_{r=1}^{R} \theta_r \sin(\pi r t)
+            \end{aligned}
           \]
           <div class="mt-2 text-xs text-slate-600">Endpoints are exact for every \(\Theta\) since \(\sin(\pi r t)\) vanishes at \(t = 0, 1\). Optimize the modes \(\theta_r\) to minimize energy evaluated at \(N\) midpoints.</div>
         </div>
@@ -455,7 +462,7 @@
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Concept → LLM translation table</h2>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
+          <table class="w-full min-w-[640px] text-left text-xs sm:text-sm">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr><th class="px-5 py-3 font-semibold">Geometry</th><th class="px-5 py-3 font-semibold">In LLM terms</th><th class="px-5 py-3 font-semibold">Where the Lab uses it</th></tr>
             </thead>
