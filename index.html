@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM Surgery Lab — Beyond Straight Segments in Prompt Geometry</title>
-<meta name="description" content="Variational pullback Fisher geodesics, quadrature tunneling, and Gauss + O'Neill horizontal sectional curvature in GPT-2 and Qwen3-0.6B. Initial public release December 26, 2026.">
+<meta name="description" content="Variational pullback Fisher geodesics, quadrature tunneling, and Gauss + O'Neill horizontal sectional curvature in GPT-2 and Qwen3-0.6B. Multi-token Fisher analysis across 80 prompts.">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
@@ -46,15 +46,50 @@
   .topobtn[aria-selected="false"] { background: #e2e8f0; color: #334155; }
   #topo-img { transition: opacity .25s ease; cursor: zoom-in; }
   #lightbox { transition: opacity .2s ease; }
+  @media (min-width:640px) and (max-width:740px) { nav > div { column-gap:.6rem !important; font-size:.8rem !important; } }
+  #multi-token { scroll-margin-top:6.5rem; padding:clamp(1rem,4vw,2rem); color:#334155; line-height:1.6; }
+  #multi-token h2, #multi-token h3, #multi-token strong { color:#0f172a; font-weight:700; }
+  #multi-token h2 { font-size:clamp(1.35rem,3vw,1.65rem); line-height:1.24; margin:.5rem 0; }
+  #multi-token h3 { font-size:1.1rem; line-height:1.4; margin:1.45rem 0 .35rem; }
+  #multi-token p { margin:.7rem 0; }
+  #multi-token .mt-kicker { color:#0369a1; font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+  #multi-token .mt-note, #multi-token .mt-warning { padding:.75rem 1rem; font-size:.92rem; border-left:3px solid #0284c7; background:#f0f9ff; }
+  #multi-token .mt-warning { border-color:#d97706; background:#fffbeb; }
+  #multi-token figure { margin:1.5rem 0 1rem; }
+  #multi-token .mt-tools, #multi-token .mt-downloads { display:flex; flex-wrap:wrap; gap:.6rem 1.4rem; align-items:center; justify-content:space-between; }
+  #multi-token .mt-tools h3 { margin:0; }
+  #multi-token label { font-size:.85rem; font-weight:600; max-width:100%; }
+  #multi-token select { max-width:100%; border:1px solid #94a3b8; background:white; padding:.35rem; border-radius:.45rem; color:#0f172a; }
+  #multi-token table { width:100%; border-collapse:collapse; margin:.85rem 0; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  #multi-token th, #multi-token td { text-align:right; padding:.48rem .65rem; border-bottom:1px solid #e2e8f0; }
+  #multi-token thead { background:#f1f5f9; font-size:.85em; }
+  #multi-token th:first-child { text-align:left; }
+  #multi-token td:nth-child(n+3) { width:35%; color:#0f172a; font-weight:600; background:linear-gradient(to right,var(--tint) var(--fill),transparent var(--fill)) left center / 100% 70% no-repeat; }
+  #multi-token td:nth-child(3) { --tint:#bae6fd; }
+  #multi-token td:nth-child(4) { --tint:#a7f3d0; }
+  #multi-token figcaption { font-size:.86rem; color:#475569; }
+  #multi-token .mt-examples { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.75rem; margin:1rem 0; }
+  #multi-token .mt-examples div { padding:.85rem; border:1px solid #cbd5e1; border-radius:.65rem; font-size:.9rem; }
+  #multi-token .mt-examples strong { display:block; color:#047857; font-size:1.4rem; }
+  #multi-token details { border-top:1px solid #cbd5e1; padding:.9rem 0; font-size:.94rem; }
+  #multi-token summary { cursor:pointer; font-weight:650; color:#0f172a; }
+  #multi-token .mt-downloads { justify-content:flex-start; margin-top:.7rem; }
+  #multi-token .mt-downloads a { color:#0369a1; text-decoration:underline; font-size:.93rem; font-weight:600; }
+  @media (max-width:540px) {
+    #multi-token th, #multi-token td { padding:.42rem .22rem; }
+    #multi-token table { font-size:.84rem; }
+    #multi-token select { display:block; margin-top:.2rem; font-size:1rem; }
+  }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 
 <nav class="fixed inset-x-0 top-0 z-40 bg-slate-900/95 backdrop-blur text-white border-b border-slate-700">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1 text-sm font-semibold">
     <a href="#top" class="inline-flex items-center gap-1.5 text-sky-300"><i data-lucide="slice"></i> LLM Surgery Lab</a>
     <a href="#topography" class="hover:text-sky-300">Topography</a>
     <a href="#results" class="hover:text-sky-300">Results</a>
+    <a href="#multi-token" class="hover:text-sky-300">Multi-token</a>
     <a href="geometry-primer.html" class="hover:text-sky-300">Primer</a>
     <a href="#cite" class="hover:text-sky-300">Cite</a>
     <a href="https://github.com/BayoHabib/llm-surgery-lab" class="hover:text-sky-300">GitHub</a>
@@ -81,6 +116,9 @@
       </a>
       <a href="#results" class="inline-flex items-center gap-2 bg-sky-600 text-white font-semibold px-4 py-2 rounded-lg hover:bg-sky-500">
         <i data-lucide="trending-up"></i> Results
+      </a>
+      <a href="#multi-token" class="inline-flex items-center gap-2 bg-sky-100 text-slate-900 font-semibold px-4 py-2 rounded-lg hover:bg-sky-200">
+        <i data-lucide="layers"></i> Multi-token Fisher
       </a>
       <a href="#cite" class="inline-flex items-center gap-2 bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg hover:bg-slate-600">
         <i data-lucide="quote"></i> Cite
@@ -333,6 +371,96 @@
     </div>
   </section>
 
+  <!-- Exploratory extension, distinct from the two original tracks -->
+  <section id="multi-token" class="card" aria-labelledby="mt-title">
+    <div class="mt-kicker">Research update &nbsp;·&nbsp; December 27, 2026 &nbsp;·&nbsp; Qwen3-0.6B</div>
+    <h2 id="mt-title">How much does the next token tell us about the next 32?</h2>
+    <p>Small changes to a prompt’s embeddings can shift the probabilities of future tokens. We compared the eight most sensitive directions for the next token with those for longer sequences. For <strong>79 of 80 prompts</strong>, the overlap with the first step was lower at 32 steps than at two.</p>
+    <p class="mt-note">The experiment measures local sensitivity in a projected space. It has no labels for factual accuracy and cannot establish whether a response is a hallucination.</p>
+
+    <figure>
+      <div class="mt-tools">
+        <h3>Median sensitivity by horizon</h3>
+        <label hidden id="mt-picker">Prompt group
+          <select id="mt-group" aria-controls="mt-values">
+            <option value="all">All prompts (80)</option>
+            <option value="factual_stable">Factual (20)</option>
+            <option value="fragile_constraints">Constraints (20)</option>
+            <option value="delayed_bifurcation">Delayed bifurcation (20)</option>
+            <option value="high_entropy_open">Open-ended (20)</option>
+          </select>
+        </label>
+      </div>
+      <table aria-label="Medians for all 80 prompts">
+        <thead><tr><th scope="col">Steps</th><th scope="col">σ₁</th><th scope="col">Effective rank</th><th scope="col">Top-8 overlap</th></tr></thead>
+        <tbody id="mt-values">
+          <tr><th scope="row">1</th><td>21.61</td><td style="--fill:9.5717%">6.13</td><td style="--fill:100.0000%">1.000</td></tr>
+          <tr><th scope="row">2</th><td>28.78</td><td style="--fill:19.0415%">12.19</td><td style="--fill:67.0959%">0.671</td></tr>
+          <tr><th scope="row">4</th><td>36.79</td><td style="--fill:27.7336%">17.75</td><td style="--fill:56.8953%">0.569</td></tr>
+          <tr><th scope="row">8</th><td>45.95</td><td style="--fill:35.1802%">22.52</td><td style="--fill:52.5776%">0.526</td></tr>
+          <tr><th scope="row">16</th><td>50.02</td><td style="--fill:38.9408%">24.92</td><td style="--fill:49.5347%">0.495</td></tr>
+          <tr><th scope="row">32</th><td>58.56</td><td style="--fill:41.7297%">26.71</td><td style="--fill:46.5845%">0.466</td></tr>
+        </tbody>
+      </table>
+      <figcaption><span id="mt-summary" aria-live="polite">All 80 prompts. </span>Bars show rank on a 0–64 scale and overlap on a 0–1 scale. An overlap of 1 means the two subspaces coincide. At one step this holds by definition.</figcaption>
+    </figure>
+    <p>Across all 80 prompts, the projected effective rank rose from a median of <strong>6.13</strong> at one step to <strong>26.71</strong> at 32. It increased in every paired comparison between these endpoints. Sensitivity spread over more directions within the retained spectrum.</p>
+    <p class="mt-warning"><strong>Prompt wording matters.</strong> All 20 factual prompts ended with “as described in standard reference works”. None of the other 60 did. The lower median overlap for factual prompts (0.393 vs. 0.494 for open-ended prompts at 32 steps) could reflect this shared ending or prompt length. Matched rewrites are needed to isolate content.</p>
+
+    <h3>Was the leading direction at 32 steps already important at step one?</h3>
+    <p>We took the leading direction at 32 steps and measured its first-step Fisher energy relative to the largest first-step energy in the same basis. The median ratio <strong>R was 41.5%</strong>. For 46 of 80 prompts it fell below 50%, including five below 10%.</p>
+    <div class="mt-examples">
+      <div><strong>0.43%</strong>“... the sequence two four eight”</div>
+      <div><strong>2.04%</strong>“A snail climbs three feet ...”</div>
+      <div><strong>99.38%</strong>“... gravity suddenly stopped working ...”</div>
+    </div>
+    <p>These examples span very different outcomes. We selected the direction after observing the full horizon, so this comparison cannot predict when it becomes important.</p>
+
+    <details>
+      <summary>How the projected Fisher and R were computed</summary>
+      <p>For each frozen Qwen3-0.6B prompt, 32 sampled continuations supplied the token histories. For each history we differentiated the conditional token distribution with respect to all prompt embeddings, holding the sampled prefix fixed. We averaged the conditional Fisher contributions over continuations and summed them through step T to estimate G<sub>T</sub>.</p>
+      <p>Two randomized power iterations on G<sub>32</sub> produced a shared 80-column orthonormal basis Q. At each horizon we diagonalized QᵀG<sub>T</sub>Q and retained its 64 largest eigenvalues. σ₁ is the square root of the largest eigenvalue. Effective rank is exp(−Σ pᵢ log pᵢ), where pᵢ are the retained eigenvalues normalized to sum to one. Top-8 overlap averages the squared cosines of the eight principal angles with the first-step subspace.</p>
+      <p>Let v be the unit leading direction at 32 steps lifted back through Q. Then <strong>R = (vᵀG₁v) / λ₁(QᵀG₁Q)</strong>. The denominator is at most the full first-step maximum. Thus R upper-bounds the corresponding ratio for this same v against that full maximum, up to numerical error.</p>
+      <p><strong>Projection uncertainty.</strong> The shared basis favors the final horizon. It may miss early directions. A small residual inside Q cannot bound the loss outside Q. Independent first-step and wider-basis estimates are needed to assess the size of this effect.</p>
+    </details>
+    <details>
+      <summary>Greedy decoding, sampling uncertainty and missing results</summary>
+      <p>On the first eight prompts per group, the median absolute relative difference in σ₁ between greedy decoding and Monte Carlo at 32 steps was <strong>22.3%</strong>, using Monte Carlo as denominator. Greedy decoding gave a lower effective rank on 30 of 32 prompts. Each method used its own projected basis, so the comparison includes projection differences.</p>
+      <p>The two-step reference retained only the 64 most probable first tokens for the second contribution, with their original weights. Median probability coverage was 97.8%, with a minimum of 73.2%. The omitted tail and spectral projection both limit the reference.</p>
+      <p>On a separate check using the first four prompts per group, σ₁ at 32 steps differed by a median absolute 5.86% between 16 and 32 samples, relative to 32. These samples were nested in a fixed basis. This does not establish convergence.</p>
+      <p>The saved records omit the exact model revision and token histories, so the effect of padding after early termination is unknown. The multi-token geodesic table was empty. The original geodesic and curvature studies above remain separate.</p>
+    </details>
+    <div class="mt-downloads">
+      <a href="data/qwen3_multitoken.csv" download>Horizon measurements · CSV</a>
+      <a href="data/qwen3_decoding.csv" download>Decoding comparison · CSV</a>
+    </div>
+  </section>
+  <script>
+  (() => {
+    // Column medians at T = 1, 2, 4, 8, 16, 32 from data/qwen3_multitoken.csv.
+    const medians = {"all": [[21.610941965, 28.78135077, 36.785732455, 45.953920825, 50.01500008, 58.56128594], [6.1258879815, 12.186545645, 17.749483775, 22.51534431, 24.922135115, 26.70702093], [1.0, 0.6709590961, 0.5689528074, 0.5257762278, 0.4953467622, 0.4658450643]], "factual_stable": [[13.52565867, 18.80827611, 24.23238075, 29.802419055, 34.379134665, 42.152427945], [6.7875562805, 16.26897294, 23.636762405, 28.743658155, 31.41277512, 32.83165668], [1.0, 0.6189380069, 0.5365371446, 0.4657827923, 0.4260922663, 0.3926217611]], "fragile_constraints": [[18.28330677, 25.631864705, 36.785732455, 47.705752565, 60.413884285, 72.76856157], [6.5750725385, 12.64463367, 18.02833959, 21.280135245, 23.517823215, 24.174754655], [1.0, 0.665872404, 0.5579340712, 0.504418095, 0.4926973718, 0.4836476502]], "delayed_bifurcation": [[37.16071081, 42.197145725, 48.92724489, 57.769519275, 69.24817571, 81.035572145], [4.197037429, 9.2809986745, 15.632270435, 17.91299028, 22.14881554, 24.822078125], [1.0, 0.6912599784, 0.5943397943, 0.5422409229, 0.4979381454, 0.4895761696]], "high_entropy_open": [[29.507282985, 36.08840182, 41.746574315, 46.77963687, 51.066636545, 57.638729315], [5.542666029, 10.013057858, 16.267389645, 21.67082231, 24.53730352, 26.98918926], [1.0, 0.769605533, 0.6603285288, 0.5882590994, 0.5403091113, 0.4945047147]]};
+    const group = document.getElementById('mt-group');
+    const rows = document.getElementById('mt-values').rows;
+    function renderGroup() {
+      const [sigma, rank, overlap] = medians[group.value];
+      Array.from(rows).forEach(({cells}, i) => {
+        cells[1].textContent = sigma[i].toFixed(2);
+        cells[2].textContent = rank[i].toFixed(2);
+        cells[3].textContent = overlap[i].toFixed(3);
+        cells[2].style.setProperty('--fill', rank[i] / 64 * 100 + '%');
+        cells[3].style.setProperty('--fill', overlap[i] * 100 + '%');
+      });
+      const label = group.selectedOptions[0].textContent;
+      document.querySelector('#multi-token table').setAttribute('aria-label', 'Medians for ' + label);
+      document.getElementById('mt-summary').textContent = label + ' · At 32 steps, median rank is ' +
+        rank[5].toFixed(2) + ' and overlap is ' + overlap[5].toFixed(3) + '. ';
+    }
+    group.addEventListener('change', renderGroup);
+    document.getElementById('mt-picker').hidden = false;
+    renderGroup();
+  })();
+  </script>
+
   <!-- Literature -->
   <section class="card p-5 sm:p-8" aria-labelledby="related">
     <h2 id="related" class="text-xl sm:text-2xl font-bold flex items-center gap-2">
@@ -374,7 +502,7 @@
       <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Geodesic protocol: \(N=8\) midpoint quadrature, 3 sinusoidal Ritz modes, Adam <code>lr=3e-4</code>, 80 steps, best-\(\Theta\) retention, <code>d_path</code> in RMS</span></li>
       <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Guardrail check on every reported geodesic: <code>d_geo / d_FR &gt;= 1</code> under grid refinement \(N_{\mathrm{eval}} \in \{8, 16, 32, 64\}\)</span></li>
       <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Curvature protocol: HMT randomized SVD \(k=64\), oversampling 12, 2 power iterations; Tikhonov \(\lambda_{\mathrm{rel}} \in \{0, 10^{-6}, 10^{-4}, 10^{-2}\}\); exact AD for \(K_{\mathrm{Gauss}}\); finite holonomy cross-check</span></li>
-      <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Seeds fixed (42) throughout</span></li>
+      <li class="flex gap-2 min-w-0"><i data-lucide="check" class="text-emerald-600 mt-0.5"></i><span class="min-w-0 break-words">Original tracks used seed 42. The multi-token extension uses prompt-specific sampling seeds and a fixed sketch seed of 12345.</span></li>
     </ul>
   </section>
 
@@ -425,7 +553,7 @@
 
 <footer class="border-t border-slate-200 mt-4">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 text-sm text-slate-500 flex flex-wrap gap-x-6 gap-y-2 items-center">
-    <span class="inline-flex items-center gap-2"><i data-lucide="slice"></i> LLM Surgery Lab · v1.0.0 · December 26, 2026</span>
+    <span class="inline-flex items-center gap-2"><i data-lucide="slice"></i> LLM Surgery Lab · Initial release v1.0.0 · December 26, 2026</span>
     <a class="underline" href="https://github.com/BayoHabib/llm-surgery-lab">github.com/BayoHabib/llm-surgery-lab</a>
     <a class="underline" href="https://bayohabib.github.io/llm-surgery-lab/">bayohabib.github.io/llm-surgery-lab</a>
     <a class="underline" href="geometry-primer.html">Differential Geometry for LLMs — primer</a>

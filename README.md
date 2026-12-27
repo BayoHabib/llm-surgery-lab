@@ -6,6 +6,16 @@
 📐 **Primer:** [Differential Geometry for LLMs](https://bayohabib.github.io/llm-surgery-lab/geometry-primer.html)
 📦 **Repository:** https://github.com/BayoHabib/llm-surgery-lab
 
+## [Multi-token Fisher on Qwen3-0.6B](https://bayohabib.github.io/llm-surgery-lab/#multi-token)
+
+**Exploratory update · December 27, 2026.** How well do the directions that matter for the next token describe sensitivity over 32 steps? For 79 of 80 prompts, the top-eight subspace overlapped less with the first-step subspace at 32 steps than at two. Median overlap fell from 0.671 to 0.466. Median projected effective rank rose from 6.13 at step one to 26.71 at step 32.
+
+**Interpretation.** All horizons share an 80-dimensional basis learned at 32 steps. It may miss directions that matter early. All 20 factual prompts share a suffix absent from the other groups, so differences between groups cannot be attributed to factuality alone. The run has no correctness labels and produced no multi-token geodesics. It supports a claim about projected local sensitivity only.
+
+- [Horizon measurements](data/qwen3_multitoken.csv) contain six rows per prompt. `sigma_1` is the square root of the largest projected Fisher eigenvalue. `eff_rank` uses the entropy of the normalized top 64 eigenvalues. `sim8` is the mean squared cosine of the eight principal angles with step one. At step 32, `R` measures the leading 32-step direction’s first-step Fisher energy relative to the maximum in the projected basis. Earlier rows leave it blank.
+- [Decoding comparison](data/qwen3_decoding.csv) covers 32 prompts at steps two and 32. The step-two reference retains the 64 most probable first tokens with their original probabilities. At step 32, the median of `abs(sigma1_greedy / sigma1_mc - 1)` is 22.3%. These CSVs support reanalysis of the reported summaries. The original records lack token histories and an exact model revision.
+- The [interactive results and limitations](https://bayohabib.github.io/llm-surgery-lab/#multi-token) include the projection method, sampling checks and examples. This follow-up is separate from the initial release described below.
+
 ## Priority & Provenance
 
 | Field | Value |
@@ -93,7 +103,7 @@ Spearman correlation vs symmetric KL:
 - [x] Geodesic protocol: $N=8$ midpoint quadrature, 3 sinusoidal Ritz modes, Adam `lr=3e-4`, 80 steps, best-$\Theta$ retention, `d_path` in RMS
 - [x] Guardrail check on every reported geodesic: `d_geo / d_FR >= 1` under grid refinement $N_{\mathrm{eval}} \in \{8, 16, 32, 64\}$
 - [x] Curvature protocol: HMT randomized SVD $k=64$, oversampling 12, 2 power iterations; Tikhonov filter $\lambda_{\mathrm{rel}} \in \{0, 10^{-6}, 10^{-4}, 10^{-2}\}$; exact AD for $K_{\mathrm{Gauss}}$; finite holonomy cross-check
-- [x] Seeds fixed (42) throughout
+- [x] Original tracks used seed 42. Multi-token sampling uses prompt-specific seeds and a fixed sketch seed of 12345.
 
 ## Citation
 
